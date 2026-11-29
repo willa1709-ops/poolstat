@@ -47,6 +47,24 @@ function expected(p) {
       }
       assert.deepEqual(payload.pools.map(p=>p.id).sort(),config.map(p=>p.id).sort());
     }
+    if (remote) {
+      const input = page.locator('#visit-time');
+      await input.fill('14:30');
+      await input.press('Tab');
+      assert.equal(await input.inputValue(),'14:30');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('poolstat.visitTime')),'14:30');
+      await page.reload();
+      await page.locator('#grid .card').nth(config.length-1).waitFor();
+      assert.equal(await input.inputValue(),'14:30');
+
+      await input.fill('1430');
+      await input.press('Tab');
+      assert.equal(await input.inputValue(),'14:30');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('poolstat.visitTime')),'14:30');
+      await page.reload();
+      await page.locator('#grid .card').nth(config.length-1).waitFor();
+      assert.equal(await input.inputValue(),'14:30');
+    }
     await page.locator('#grid .card').nth(config.length-1).waitFor();
     assert.equal(await page.locator('#grid .card').count(), config.length);
     for (const tab of ['Dnes','Zítra']) {
@@ -96,16 +114,29 @@ function expected(p) {
       await page.reload();
       await page.getByRole('heading',{name:'Time test',exact:true}).waitFor();
       assert.equal(await page.locator('#visit-time').getAttribute('type'),'text');
+      await page.locator('#visit-time').fill('12:00');
+      await page.locator('#visit-time').press('Tab');
+      assert.equal(await page.locator('#visit-time').inputValue(),'12:00');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('poolstat.visitTime')),'12:00');
       await page.locator('#visit-time').fill('1200');
       await page.locator('#visit-time').press('Tab');
       const selected = () => page.locator('.stat').filter({hasText:/Volné dráhy.*v 12:00/i});
       assert.match(await selected().textContent(), /2 \/ 4/);
+      await page.locator('#visit-time').fill('24:00');
+      await page.locator('#visit-time').press('Tab');
+      const invalid = await page.locator('#visit-time').evaluate(el=>({customError:el.validity.customError,message:el.validationMessage}));
+      assert.equal(invalid.customError,true);
+      assert.match(invalid.message,/00:00 až 23:59/);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('poolstat.visitTime')),'12:00');
       await page.getByRole('tab',{name:'Zítra',exact:true}).click();
       assert.match(await selected().textContent(), /3 \/ 4/);
       await page.reload();
       await page.getByRole('heading',{name:'Time test',exact:true}).waitFor();
       assert.equal(await page.locator('#visit-time').inputValue(),'12:00');
       assert.match(await selected().textContent(), /2 \/ 4/);
+      await page.locator('#visit-time').fill('19:59');
+      await page.locator('#visit-time').press('Tab');
+      assert.match(await page.locator('.stat').filter({hasText:/Volné dráhy.*v 19:59/i}).textContent(), /2 \/ 4/);
       await page.locator('#visit-time').fill('20:00');
       await page.locator('#visit-time').press('Tab');
       assert.match(await page.locator('.stat').filter({hasText:/Volné dráhy.*v 20:00/i}).textContent(), /0 \/ 4/);
