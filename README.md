@@ -13,7 +13,8 @@ jednorázově jej lze spustit také přes Actions → Pool status update → Run
 1. Spustí Python a browserové regresní testy.
 2. Stáhne všechny aktivní bazény podle konfigurace do `.tmp/pools.candidate.json`.
 3. Ověří aktuálnost, úspěšné načtení všech oficiálních zdrojů a platnost všech
-   nakonfigurovaných feedů drah včetně dnešního rozpisu. Ověří i vykreslení kandidáta.
+   nakonfigurovaných feedů drah včetně neprázdného rozpisu pro dnešek i zítřek
+   (v časovém pásmu Europe/Prague). Ověří i vykreslení kandidáta.
 4. Teprve po úspěšných kontrolách nahradí `data/pools.json` a při změně vytvoří
    commit účtem `github-actions[bot]` a pushne jej na `main`.
 5. Ze stejného ověřeného snímku připraví a nasadí GitHub Pages. Browserový test
@@ -24,6 +25,9 @@ nasazení proto pokračuje ve stejném běhu. Pull requesty nevytvářejí datov
 ani nenasazují web. K zápisu je potřeba `contents: write`, pro Pages také
 `pages: write` a při nasazování `id-token: write`. Pokud ochrana větve zápis
 botovi zakazuje, krok push selže a nasazení se neprovede.
+
+Chybí-li u některého nakonfigurovaného feedu rozpis pro dnešek nebo zítřek,
+aktualizace se odmítne (i při přechodu na nový týden).
 
 Chyba načítání nebo validace ukončí aktualizaci neúspěšně. Předchozí verzovaná
 data i nasazený web zůstanou zachované. Generátor navíc zapisuje až po validaci
