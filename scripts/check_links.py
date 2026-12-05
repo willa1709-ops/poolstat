@@ -79,7 +79,9 @@ def validate_refresh(config, payload):
     age = datetime.now(generated.tzinfo) - generated
     if not -timedelta(minutes=5) <= age <= timedelta(hours=1):
         raise ValueError('Generated snapshot is not fresh')
-    today = generated.astimezone(ZoneInfo('Europe/Prague')).date().isoformat()
+    local_date = generated.astimezone(ZoneInfo('Europe/Prague')).date()
+    today = local_date.isoformat()
+    tomorrow = (local_date + timedelta(days=1)).isoformat()
     expected = {p['id']: p for p in config}
     for pool in payload['pools']:
         original = expected[pool['id']]
@@ -95,8 +97,11 @@ def validate_refresh(config, payload):
         if not original.get('lane_feed_url'):
             continue
         lanes = pool.get('lane_availability')
-        if not isinstance(lanes, dict) or not lanes.get('days', {}).get(today):
+        days = lanes.get('days') if isinstance(lanes, dict) else None
+        if not isinstance(days, dict) or not days.get(today):
             raise ValueError(f"{pool['id']}: today's configured lane feed is unavailable")
+        if not days.get(tomorrow):
+            raise ValueError(f"{pool['id']}: tomorrow's configured lane feed is unavailable ({tomorrow})")
         if lanes.get('fetched_at') != payload['generated_at'] or lanes.get('source_url') != original['lane_feed_url']:
             raise ValueError(f"{pool['id']}: lane feed provenance differs from configuration")
         for day, slots in lanes['days'].items():
