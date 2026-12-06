@@ -139,10 +139,18 @@ function shiftedClock(clock, days) {
   };
 }
 
-function scheduleForDay(p, clock, useTodayExceptions) {
+function hoursOverride(p, clock) {
+  const intervals = p.date_hours?.[clock.date];
+  return Array.isArray(intervals) ? intervals : null;
+}
+
+function scheduleForDay(p, clock) {
   if (p.status === 'reconstruction') return [];
 
-  if (useTodayExceptions && p.date === clock.date && p.public_hours_today) {
+  const override = hoursOverride(p, clock);
+  if (override !== null) return override;
+
+  if (p.date === clock.date && p.public_hours_today) {
     const detected = parseHoursText(p.public_hours_today);
     if (detected.length || p.public_hours_today === '—') return detected;
   }
@@ -152,22 +160,17 @@ function scheduleForDay(p, clock, useTodayExceptions) {
     if (Array.isArray(weekly)) return weekly;
   }
 
-  if (useTodayExceptions && p.date === clock.date) return parseHoursText(p.public_hours_today);
   return [];
 }
 
-function scheduleForToday(p, clock) {
-  return scheduleForDay(p, clock, true);
-}
-
 function scheduleForTomorrow(p, clock) {
-  return scheduleForDay(p, shiftedClock(clock, 1), false);
+  return scheduleForDay(p, shiftedClock(clock, 1));
 }
 
 function liveState(p, clock) {
   if (p.status === 'reconstruction') return { open: false, intervals: [] };
-  const intervals = scheduleForToday(p, clock);
-  if (p.hours_uncertain && p.date === clock.date) return { open: false, uncertain: true, intervals };
+  const intervals = scheduleForDay(p, clock);
+  if (hoursOverride(p, clock) === null && p.hours_uncertain && p.date === clock.date) return { open: false, uncertain: true, intervals };
 
   for (const interval of intervals) {
     const start = hhmmToMinutes(interval[0]);
@@ -306,7 +309,7 @@ function card(p, clock, view) {
   stats.append(stat('Délka dráhy', laneLength(p)));
   article.append(stats);
 
-  if (!isTomorrow && p.warning && p.date === clock.date) article.append(node('div', 'warning', p.warning));
+  if (!isTomorrow && p.warning && p.date === clock.date && hoursOverride(p, clock) === null) article.append(node('div', 'warning', p.warning));
   if (p.source_fetch_ok === false) {
     article.append(node('div', 'warning', 'Noční kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
   }
@@ -385,7 +388,7 @@ function renderData(data) {
   updated.textContent = Number.isNaN(d.getTime())
     ? 'Čas aktualizace není známý'
     : isTomorrow
-      ? `Rozvrhy z noční kontroly: ${d.toLocaleString('cs-CZ')} · zítřek podle týdenního rozvrhu`
+      ? `Rozvrhy z noční kontroly: ${d.toLocaleString('cs-CZ')} · zítřek podle výjimek a týdenního rozvrhu`
       : `Rozvrhy z noční kontroly: ${d.toLocaleString('cs-CZ')} · stav otevřeno/zavřeno počítán právě teď`;
 }
 

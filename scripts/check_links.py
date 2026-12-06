@@ -32,6 +32,24 @@ def validate_url(value):
         raise ValueError(f'Invalid HTTPS URL: {value!r}') from exc
 
 
+def validate_date_hours(ident, overrides):
+    if not isinstance(overrides, dict):
+        raise ValueError(f'{ident}: date_hours must be an object')
+    for day, intervals in overrides.items():
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', day):
+            raise ValueError(f'{ident}: invalid date_hours date: {day!r}')
+        datetime.strptime(day, '%Y-%m-%d')
+        if not isinstance(intervals, list):
+            raise ValueError(f'{ident}: invalid date_hours intervals for {day}')
+        previous_end = '00:00'
+        for interval in intervals:
+            if (not isinstance(interval, list) or len(interval) != 2 or
+                    not all(isinstance(t, str) and re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', t) for t in interval) or
+                    not previous_end <= interval[0] < interval[1]):
+                raise ValueError(f'{ident}: invalid date_hours interval for {day}: {interval!r}')
+            previous_end = interval[1]
+
+
 def validate_config(pools):
     if not isinstance(pools, list) or not pools:
         raise ValueError('Expected a nonempty pool list')
@@ -42,6 +60,8 @@ def validate_config(pools):
             raise ValueError(f'Missing or duplicate pool ID: {ident!r}')
         seen.add(ident)
         validate_url(pool.get('source_url'))
+        if 'date_hours' in pool:
+            validate_date_hours(ident, pool['date_hours'])
         for field in (*LINK_FIELDS[1:], 'lane_feed_url'):
             if pool.get(field) is not None:
                 validate_url(pool[field])
@@ -63,7 +83,7 @@ def validate_payload(config, payload):
     if set(expected) != {p['id'] for p in pools}:
         raise ValueError('Published pool IDs differ from configuration')
     for pool in pools:
-        for field in (*LINK_FIELDS, *LABEL_FIELDS):
+        for field in (*LINK_FIELDS, *LABEL_FIELDS, 'date_hours'):
             if pool.get(field) != expected[pool['id']].get(field):
                 raise ValueError(f"{pool['id']}: published {field} differs from configuration")
 
