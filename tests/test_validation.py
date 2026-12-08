@@ -35,6 +35,50 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_payload(CONFIG, {'pools': CONFIG[:-1]})
 
+    def test_date_hours_config_and_published_payload(self):
+        for overrides in (None, {'2026-02-30': []}, {'2026-1-01': []},
+                          {'2026-12-24': None}, {'2026-12-24': [['09:00', '08:00']]},
+                          {'2026-12-24': [['06:00', '10:00'], ['09:00', '11:00']]}):
+            with self.subTest(overrides=overrides):
+                pools = copy.deepcopy(CONFIG)
+                pools[0]['date_hours'] = overrides
+                with self.assertRaises(ValueError):
+                    validate_config(pools)
+
+        pools = copy.deepcopy(CONFIG)
+        jicin = next(p for p in pools if p['id'] == 'jicin')
+        jicin['date_hours']['2026-12-24'] = [['09:00', '11:00']]
+        with self.assertRaisesRegex(ValueError, 'published date_hours differs'):
+            validate_payload(CONFIG, {'pools': pools})
+
+    def test_refresh_uses_verified_closure_even_if_html_is_ambiguous(self):
+        class ChristmasEve(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                instant = datetime(2026, 12, 24, 16, tzinfo=ZoneInfo('Europe/Prague'))
+                return instant.astimezone(tz) if tz else instant.replace(tzinfo=None)
+
+        def fake_lanes(url, count, fetched_at):
+            return {'source_url': url, 'fetched_at': fetched_at, 'days': {
+                day: [{'from': '06:00', 'to': '21:00', 'free': count, 'known_lanes': count}]
+                for day in ('2026-12-24', '2026-12-25')
+            }}
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'pools.json'
+            with patch.object(update_data, 'datetime', ChristmasEve), \
+                 patch('scripts.check_links.datetime', ChristmasEve), \
+                 patch.object(update_data, 'fetch_text', return_value='Dne 24. 12. 2026 změna provozu.'), \
+                 patch.object(update_data, 'parse_lane_feed', side_effect=fake_lanes), \
+                 patch.object(update_data, 'parse_mb_official_lane_feed', side_effect=fake_lanes):
+                update_data.main(output)
+            jicin = next(p for p in json.loads(output.read_text())['pools'] if p['id'] == 'jicin')
+            self.assertEqual(jicin['public_hours_today'], '—')
+            self.assertFalse(jicin['open_now'])
+            self.assertFalse(jicin['hours_uncertain'])
+            self.assertEqual(jicin['free_lanes_now'], 0)
+            self.assertEqual(jicin['date_hours']['2026-12-25'], [['14:00', '21:00']])
+
     def test_jicin_range(self):
         text = 'V termínu 28. - 30. 10. 2026 bude Aqua centrum otevřeno 10.00 - 21.00 hod. Ranní plavání a aquaerobik v tyto dny není.'
         for day in (28, 29, 30):

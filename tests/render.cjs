@@ -143,6 +143,44 @@ function expected(p) {
       await page.getByRole('button',{name:'Teď',exact:true}).click();
       assert.equal(await page.evaluate(()=>localStorage.getItem('poolstat.visitTime')),null);
     }
+    if (!remote) {
+      // The selected time and both tabs must agree even if the lane source lists
+      // availability on a day when the operator says the pool is closed.
+      const jicin = config.find(p=>p.id === 'jicin');
+      const lane_availability = {days: Object.fromEntries(
+        ['2026-12-23','2026-12-24','2026-12-31','2027-01-01'].map(day=>
+          [day,[{from:'06:00',to:'21:00',free:2}]]))};
+      await page.unrouteAll({behavior:'wait'});
+      await page.route('**/data/pools.json*',route=>route.fulfill({json:{
+        ...fixture,pools:[{...jicin,lane_availability,date:'2026-12-24',
+          public_hours_today:'06:00–08:00, 15:00–21:00',hours_uncertain:true}]
+      }}));
+      const poolCard = page.locator('#grid .card').filter({hasText:'Jičín'});
+      const opening = () => poolCard.locator('.stat-primary .value').textContent();
+      const available = label => poolCard.locator('.stat').filter({hasText:label}).locator('.value').textContent();
+      async function viewAt(instant, tab) {
+        await page.clock.setFixedTime(new Date(instant));
+        await page.reload();
+        await poolCard.waitFor();
+        await page.getByRole('tab',{name:tab,exact:true}).click();
+      }
+      await viewAt('2026-12-22T11:00:00Z','Zítra');
+      assert.equal(await opening(),'10:00–21:00');
+      assert.equal(await available('Volné dráhy zítra'),'2 / 2');
+      await viewAt('2026-12-23T15:00:00Z','Zítra');
+      assert.equal(await opening(),'—');
+      assert.equal(await available('Volné dráhy zítra'),'0 / 2');
+      assert.match(await page.locator('#summary').innerText(),/0 se zítřejším časem/);
+      await viewAt('2026-12-24T15:00:00Z','Dnes');
+      assert.match(await poolCard.locator('.state').innerText(),/zavřeno/);
+      assert.equal(await opening(),'—');
+      assert.equal(await available('Volné dráhy teď'),'0 / 2');
+      await viewAt('2026-12-31T15:00:00Z','Zítra');
+      assert.equal(await opening(),'14:00–21:00');
+      assert.equal(await available('Volné dráhy zítra'),'2 / 2');
+      await viewAt('2027-01-01T15:00:00Z','Zítra');
+      assert.equal(await opening(),'10:00–21:00'); // Normal Saturday after the exception period.
+    }
     assert.deepEqual(errors,[]);
     console.log('Rendered links pass in both tabs' + (remote ? '; deployed data are fresh' : ' and optional-link fixtures'));
   } finally {if(browser) await browser.close();if(server) server.close();}

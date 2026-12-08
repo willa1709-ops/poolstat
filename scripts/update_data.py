@@ -390,9 +390,12 @@ def main(output: Path | None = None):
         text = " ".join(valid_texts) if valid_texts else None
         item["source_fetch_ok"] = len(valid_texts) == len(check_urls)
 
-        exc = detect_exception(pool, text, now)
+        override = pool.get("date_hours", {}).get(item["date"])
+        exc = detect_exception(pool, text, now) if override is None else None
         warning = None
-        if exc and exc["kind"] == "hours":
+        if override is not None:
+            intervals = override
+        elif exc and exc["kind"] == "hours":
             intervals = exc["intervals"]
         elif exc and exc["kind"] == "warning":
             warning = exc["message"]

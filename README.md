@@ -34,6 +34,15 @@ jednotlivých drah. Proto nemá `lane_feed_url`; nepřítomnost živého rozpisu
 u tohoto bazénu není chyba aktualizace. Stávající údaj `free_lanes_when_open`
 je hodnota z konfigurace, nikoli výsledek načtení obsazenosti z kalendáře.
 
+## Sváteční provoz
+
+Ověřené výjimky pro konkrétní datum patří do `date_hours` v konfiguraci
+bazénu. Klíčem je datum v Europe/Prague ve formátu `YYYY-MM-DD`, hodnotou
+seznam intervalů nebo `[]` pro zavřeno. Výjimka platí v kartách Dnes i Zítra
+a při výpočtu dostupnosti drah; bez ní se použije dosavadní rozvrh.
+Pro Jičín jsou zadaná data od 23. 12. 2026 do 1. 1. 2027 podle
+[prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/uploads/dokumenty/sport-plus/sport_plus.pdf#page=2).
+
 ## Místní ověření
 
 Použijte Python 3.12, Node.js 22 a Chromium pro Playwright; závislosti instalujte
