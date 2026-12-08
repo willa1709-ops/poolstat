@@ -99,7 +99,9 @@ def validate_refresh(config, payload):
     age = datetime.now(generated.tzinfo) - generated
     if not -timedelta(minutes=5) <= age <= timedelta(hours=1):
         raise ValueError('Generated snapshot is not fresh')
-    today = generated.astimezone(ZoneInfo('Europe/Prague')).date().isoformat()
+    current_day = generated.astimezone(ZoneInfo('Europe/Prague')).date()
+    today = current_day.isoformat()
+    tomorrow = (current_day + timedelta(days=1)).isoformat()
     expected = {p['id']: p for p in config}
     for pool in payload['pools']:
         original = expected[pool['id']]
@@ -111,11 +113,25 @@ def validate_refresh(config, payload):
             continue
         if pool.get('source_fetch_ok') is not True:
             raise ValueError(f"{pool['id']}: official source could not be fetched")
+        exceptions = pool.get('hours_exceptions', {})
+        if not isinstance(exceptions, dict) or set(exceptions) - {today, tomorrow}:
+            raise ValueError(f"{pool['id']}: invalid hours exception dates")
+        for day, exception in exceptions.items():
+            if isinstance(exception, dict) and exception.get('kind') == 'hours':
+                validate_date_hours(pool['id'], {day: exception.get('intervals')})
+            elif not (isinstance(exception, dict) and exception.get('kind') == 'warning'
+                      and isinstance(exception.get('message'), str) and exception['message'].strip()):
+                raise ValueError(f"{pool['id']}: invalid hours exception for {day}")
         # Výšinka has a public programme calendar, not a per-lane data feed.
         if not original.get('lane_feed_url'):
             continue
         lanes = pool.get('lane_availability')
-        if not isinstance(lanes, dict) or not lanes.get('days', {}).get(today):
+        closed = (
+            original.get('date_hours', {}).get(today, exceptions.get(today, {}).get('intervals')) == []
+        )
+        if lanes is None and closed:
+            continue
+        if not isinstance(lanes, dict) or (not closed and not lanes.get('days', {}).get(today)):
             raise ValueError(f"{pool['id']}: today's configured lane feed is unavailable")
         if lanes.get('fetched_at') != payload['generated_at'] or lanes.get('source_url') != original['lane_feed_url']:
             raise ValueError(f"{pool['id']}: lane feed provenance differs from configuration")
