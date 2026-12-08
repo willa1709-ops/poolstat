@@ -6,7 +6,7 @@ import os
 import re
 import tempfile
 from urllib.parse import urlparse
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -103,15 +103,10 @@ def fetch_text(url: str) -> str | None:
 
 
 def detect_exception(pool, text: str | None, now: datetime):
-    """Best-effort detection of today's closures/changed hours on official pages."""
+    """Best-effort detection for the target local day, not the fetch day."""
     if not text:
         return None
     d = now.date()
-    date_patterns = [
-        rf"{d.day}\s*\.\s*{d.month}\s*\.\s*{d.year}",
-        rf"{d.day:02d}\s*[./-]\s*{d.month:02d}\s*[./-]\s*{str(d.year)[-2:]}",
-        rf"{d.day}\s*\.\s*{d.month}\s*\."
-    ]
 
     # Limit closure/hour interpretation to the dated announcement, not the whole page.
     range_re = re.compile(r"(\d{1,2})\s*\.\s*[–-]\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{4})")
@@ -131,27 +126,40 @@ def detect_exception(pool, text: str | None, now: datetime):
                 matches.append(match)
         except ValueError:
             continue
-    if not matches and not any(re.search(p, text, flags=re.I) for p in date_patterns):
-        return None
     candidates = []
-    closure_mentioned = False
+    ambiguous = False
     for match in matches:
         fragment = text[match.end():match.end() + 240]
-        next_date = single_re.search(fragment)
-        if next_date:
-            fragment = fragment[:next_date.start()]
-        if re.search(r"uzavřen|uzavřeno|zavřen|odstávk|mimo provoz", fragment, re.I):
-            closure_mentioned = True
+        next_dates = [m.start() for pattern in (single_re, range_re) if (m := pattern.search(fragment))]
+        if next_dates:
+            fragment = fragment[:min(next_dates)]
+        fragment = fragment.lstrip(" :–-")
+        closure = re.search(r"uzavřen|zavřen|odstávk|mimo provoz", fragment, re.I)
+        # Only a self-contained, unqualified full-day closure for the pool
+        # itself can set zero hours. Partial or unclear closures remain warnings.
+        whole_day = re.match(
+            r"(?:plavecký |sportovní )?bazén\s+(?:(?:bude|je)\s+)?(?:pro veřejnost\s+)?"
+            r"(?:celý den\s+(?:uzavřen|zavřen)|(?:uzavřen|zavřen)\s+celý den)(?=\s*[.!]|\s*$)",
+            fragment, re.I,
+        )
         hours = re.search(r"(?:otevřeno|provozní doba)[^.!?]{0,60}?(\d{1,2})[.:](\d{2})\s*[–-]\s*(\d{1,2})[.:](\d{2})", fragment, re.I)
-        if hours:
+        if whole_day and not hours:
+            candidates.append([])
+        elif hours and not closure:
             start = f"{int(hours[1]):02d}:{hours[2]}"
             end = f"{int(hours[3]):02d}:{hours[4]}"
             sm, em = hhmm_minutes(start), hhmm_minutes(end)
             if sm is not None and em is not None and sm < em and em < 1440:
                 candidates.append([[start, end]])
-    if not closure_mentioned and candidates and all(x == candidates[0] for x in candidates):
+            else:
+                ambiguous = True
+        elif closure or re.search(r"změn[ayě]\s+provozu|omezení\s+provozu", fragment, re.I):
+            ambiguous = True
+    if not ambiguous and candidates and all(x == candidates[0] for x in candidates):
         return {"kind": "hours", "intervals": candidates[0]}
-    return {"kind": "warning", "message": "Oficiální web obsahuje dnešní mimořádnou informaci; aktuální hodiny nejsou potvrzené. Ověřte je ve zdroji."}
+    if ambiguous or candidates:
+        return {"kind": "warning", "message": "Oficiální web uvádí mimořádný provoz pro tento den. Přesné hodiny ověřte ve zdroji."}
+    return None
 
 
 def merge_timeline(items):
@@ -390,8 +398,17 @@ def main(output: Path | None = None):
         text = " ".join(valid_texts) if valid_texts else None
         item["source_fetch_ok"] = len(valid_texts) == len(check_urls)
 
-        override = pool.get("date_hours", {}).get(item["date"])
-        exc = detect_exception(pool, text, now) if override is None else None
+        overrides = pool.get("date_hours", {})
+        detected = {}
+        # Reuse the official pages we already fetched. Check local calendar
+        # dates independently; the next public day is not an extra 24-hour feed.
+        for day in (now, now + timedelta(days=1)):
+            key = day.date().isoformat()
+            if key not in overrides and (exception := detect_exception(pool, text, day)):
+                detected[key] = exception
+        item["hours_exceptions"] = detected
+        override = overrides.get(item["date"])
+        exc = detected.get(item["date"])
         warning = None
         if override is not None:
             intervals = override
