@@ -181,6 +181,56 @@ function expected(p) {
       await viewAt('2027-01-01T15:00:00Z','Zítra');
       assert.equal(await opening(),'10:00–21:00'); // Normal Saturday after the exception period.
     }
+    if (!remote) {
+      // A stale-looking lane grid must not overrule an hours exception.
+      const stepanka = config.find(p=>p.id === 'mb-stepanka');
+      const lane_availability = {days: Object.fromEntries(
+        ['2026-12-12','2026-12-13','2026-12-14'].map(day=>
+          [day,[{from:'08:30',to:'22:00',free:6}]]))};
+      const detectedHours = {
+        '2026-12-12': {kind:'hours', intervals:[]},
+        '2026-12-13': {kind:'hours', intervals:[['15:00','22:00']]},
+        '2026-12-14': {kind:'warning', message:'Ověřte mimořádný provoz.'},
+      };
+      const card = page.locator('#grid .card').filter({hasText:'Štěpánka'});
+      const state = () => card.locator('.state').innerText();
+      const opening = () => card.locator('.stat-primary .value').textContent();
+      const lanes = () => card.locator('.stat').filter({hasText:/Volné dráhy zítra/}).locator('.value').textContent();
+      let data;
+      await page.unrouteAll({behavior:'wait'});
+      await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,pools:[data]}}));
+      async function tomorrowAt(time) {
+        await page.clock.setFixedTime(new Date(time));
+        await page.reload();
+        await card.waitFor();
+        await page.getByRole('tab',{name:'Zítra',exact:true}).click();
+      }
+      // First exercise the real configured race override, then the dynamic
+      // output of the detector, using the same public UI for both.
+      for (const useConfig of [true,false]) {
+        data = {...stepanka,lane_availability,
+          date_hours:useConfig ? stepanka.date_hours : undefined,
+          hours_exceptions:useConfig ? {'2026-12-12':{kind:'warning',message:'Neplatné při ruční výjimce.'}} : detectedHours};
+        await tomorrowAt('2026-12-11T09:00:00Z');
+        assert.equal(await state(),'zítra zavřeno');
+        assert.equal(await opening(),'—');
+        assert.equal(await lanes(),'0 / 6');
+        await tomorrowAt('2026-12-12T13:59:00Z');
+        assert.equal(await opening(),'15:00–22:00');
+        assert.equal(await lanes(),'0 / 6');
+        await tomorrowAt('2026-12-12T14:00:00Z');
+        assert.equal(await lanes(),'6 / 6');
+        await page.getByRole('tab',{name:'Dnes',exact:true}).click();
+        assert.equal(await state(),'teď zavřeno');
+      }
+      await tomorrowAt('2026-12-13T10:00:00Z');
+      assert.equal(await state(),'zítřejší hodiny nepotvrzené');
+      assert.equal(await lanes(),'? / 6');
+      assert.equal(await card.locator('.warning').innerText(),'Ověřte mimořádný provoz.');
+      assert.match(await page.locator('#summary').innerText(),/0 se zítřejším časem/);
+      await tomorrowAt('2026-12-14T10:00:00Z');
+      assert.equal(await opening(),'10:00–22:00');
+    }
     assert.deepEqual(errors,[]);
     console.log('Rendered links pass in both tabs' + (remote ? '; deployed data are fresh' : ' and optional-link fixtures'));
   } finally {if(browser) await browser.close();if(server) server.close();}

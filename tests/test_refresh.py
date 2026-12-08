@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from contextlib import ExitStack
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -46,6 +47,53 @@ class RefreshTests(unittest.TestCase):
         self.assertTrue(all(p['source_fetch_ok'] for p in active))
         self.assertIsNone(active[0]['lane_availability'])
         self.assertEqual(sum(bool(p['lane_availability']) for p in active), 5)
+
+    def test_reads_both_local_days_and_keeps_warnings_separate(self):
+        now = datetime.now(update_data.TZ)
+        clock = self.mocks.enter_context(patch.object(update_data, 'datetime', wraps=datetime))
+        clock.now.return_value = now
+        day = now.date()
+        next_day = day + timedelta(days=1)
+        today, tomorrow = day.isoformat(), next_day.isoformat()
+        today_text, tomorrow_text = (d.strftime('%d.%m.%Y') for d in (day, next_day))
+        notices = {
+            'bazen-vysinka': f'{today_text}: otevřeno 10:00–21:00. {tomorrow_text}: bazén bude celý den zavřen.',
+            'sportjablonec': f'{tomorrow_text}: uzavřen bazén od 7:00 do 15:00.',
+        }
+
+        def fetch(url):
+            return next((notice for key, notice in notices.items() if key in url), 'Regular programme')
+
+        with patch.object(update_data, 'fetch_text', side_effect=fetch):
+            payload = self.generate()
+        pools = {p['id']: p for p in payload['pools']}
+        self.assertEqual(pools['turnov-vysinka']['hours_exceptions'], {
+            today: {'kind': 'hours', 'intervals': [['10:00', '21:00']]},
+            tomorrow: {'kind': 'hours', 'intervals': []},
+        })
+        self.assertEqual(pools['jablonec']['hours_exceptions'][tomorrow]['kind'], 'warning')
+        self.assertFalse(pools['jablonec']['hours_uncertain'])
+        pools['turnov-vysinka']['hours_exceptions']['2020-01-01'] = {'kind': 'hours', 'intervals': []}
+        with self.assertRaisesRegex(ValueError, 'invalid hours exception dates'):
+            validate_refresh(self.config, payload)
+
+    def test_confirmed_closure_does_not_require_a_lane_schedule(self):
+        now = datetime.now(update_data.TZ)
+        today = now.strftime('%d.%m.%Y')
+
+        def fetch(url):
+            return f'{today}: plavecký bazén bude uzavřen celý den.' if 'sportjablonec' in url else 'Regular programme'
+
+        def feed(url, count, updated):
+            return None if 'jablonec' in url else self.lane_feed(url, count, updated)
+
+        self.feed.side_effect = feed
+        with patch.object(update_data, 'fetch_text', side_effect=fetch), patch.object(update_data, 'datetime', wraps=datetime) as clock:
+            clock.now.return_value = now
+            payload = self.generate()
+        pool = next(p for p in payload['pools'] if p['id'] == 'jablonec')
+        self.assertEqual(pool['public_hours_today'], '—')
+        self.assertEqual(pool['free_lanes_now'], 0)
 
     def test_partial_official_fetch_preserves_previous_snapshot(self):
         def fetch(url):

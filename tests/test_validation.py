@@ -102,5 +102,23 @@ class ValidationTests(unittest.TestCase):
         text = 'Dne 30. 10. 2026 otevřeno 10:00–21:00. Dne 3. 10. 2026 uzavřeno.'
         self.assertEqual(detect_exception({}, text, datetime(2026, 10, 30))['kind'], 'hours')
 
+    def test_partial_or_conflicting_closure_is_not_all_day(self):
+        day = datetime(2026, 12, 12)
+        for text in (
+            '12.12.2026 bazén bude uzavřen od 7:00 do 15:00.',
+            '12.12.2026 sauna bude zavřena celý den.',
+            '12.12.2026 bazén bude celý den zavřen. 12.12.2026 otevřeno 10:00–21:00.',
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(detect_exception({}, text, day)['kind'], 'warning')
+
+    def test_dates_do_not_inherit_the_next_announcements_hours(self):
+        text = '12.12.2026 výsledky závodů. 13. - 14. 12. 2026 otevřeno 15:00–22:00.'
+        self.assertIsNone(detect_exception({}, text, datetime(2026, 12, 12)))
+        self.assertEqual(
+            detect_exception({}, text, datetime(2026, 12, 13)),
+            {'kind': 'hours', 'intervals': [['15:00', '22:00']]},
+        )
+
 if __name__ == '__main__':
     unittest.main()
