@@ -144,17 +144,29 @@ function hoursOverride(p, clock) {
   return Array.isArray(intervals) ? intervals : null;
 }
 
+function hoursWarning(p, clock) {
+  if (hoursOverride(p, clock) !== null) return null;
+  const exception = p.hours_exceptions?.[clock.date];
+  if (exception?.kind === 'warning') return exception.message;
+  if (p.date === clock.date && p.hours_uncertain) {
+    return p.warning || 'Přesné hodiny ověřte ve zdroji.';
+  }
+  return null;
+}
+
 function scheduleForDay(p, clock) {
   if (p.status === 'reconstruction') return [];
 
   const override = hoursOverride(p, clock);
   if (override !== null) return override;
 
+  const exception = p.hours_exceptions?.[clock.date];
+  if (exception?.kind === 'hours' && Array.isArray(exception.intervals)) return exception.intervals;
+
   if (p.date === clock.date && p.public_hours_today) {
     const detected = parseHoursText(p.public_hours_today);
     if (detected.length || p.public_hours_today === '—') return detected;
   }
-
   if (p.weekly_hours && clock.weekday !== undefined) {
     const weekly = p.weekly_hours[String(clock.weekday)];
     if (Array.isArray(weekly)) return weekly;
@@ -163,15 +175,10 @@ function scheduleForDay(p, clock) {
   return [];
 }
 
-function scheduleForTomorrow(p, clock) {
-  return scheduleForDay(p, shiftedClock(clock, 1));
-}
-
 function liveState(p, clock) {
   if (p.status === 'reconstruction') return { open: false, intervals: [] };
   const intervals = scheduleForDay(p, clock);
-  if (hoursOverride(p, clock) === null && p.hours_uncertain && p.date === clock.date) return { open: false, uncertain: true, intervals };
-
+  if (hoursWarning(p, clock)) return { open: false, uncertain: true, intervals };
   for (const interval of intervals) {
     const start = hhmmToMinutes(interval[0]);
     const end = hhmmToMinutes(interval[1]);
@@ -190,10 +197,11 @@ function stateFor(p, live) {
   return ['teď zavřeno', 'closed'];
 }
 
-function futureStateFor(p, intervals) {
+function futureStateFor(p, live) {
   if (p.status === 'reconstruction') return ['rekonstrukce', 'reconstruction'];
-  if (intervals.length) return ['veřejnost zítra', 'future'];
-  return ['zítra bez veřejnosti', 'closed'];
+  if (live.uncertain) return ['zítřejší hodiny nepotvrzené', 'unknown'];
+  if (live.intervals.length) return ['veřejnost zítra', 'future'];
+  return ['zítra zavřeno', 'closed'];
 }
 
 function laneLength(p) {
@@ -274,8 +282,8 @@ function card(p, clock, view) {
   const targetClock = visitClock(clock, view);
   const targetLive = liveState(p, targetClock);
   const live = liveState(p, clock);
-  const tomorrowIntervals = isTomorrow ? scheduleForTomorrow(p, clock) : null;
-  const [label, cls] = isTomorrow ? futureStateFor(p, tomorrowIntervals) : stateFor(p, live);
+  const displayedLive = isTomorrow ? targetLive : live;
+  const [label, cls] = isTomorrow ? futureStateFor(p, displayedLive) : stateFor(p, displayedLive);
   const article = node('article', 'card');
 
   const top = node('div', 'top');
@@ -286,13 +294,13 @@ function card(p, clock, view) {
   top.append(node('span', `state ${cls}`, label));
   article.append(top);
 
-  const intervals = isTomorrow ? tomorrowIntervals : live.intervals;
+  const { intervals, uncertain } = displayedLive;
   const opening = p.status === 'reconstruction'
     ? `plán ${p.expected_opening || 'neuveden'}`
     : formatIntervals(intervals);
 
   const stats = node('div', 'stats');
-  stats.append(stat(isTomorrow ? 'Zítra veřejnost' : live.uncertain ? 'Běžný rozvrh – nepotvrzený' : 'Dnes veřejnost', opening, { primary: true }));
+  stats.append(stat(uncertain ? 'Běžný rozvrh – nepotvrzený' : isTomorrow ? 'Zítra veřejnost' : 'Dnes veřejnost', opening, { primary: true }));
 
   if (!isTomorrow) {
     const free = lanes(p, live, clock);
@@ -309,7 +317,8 @@ function card(p, clock, view) {
   stats.append(stat('Délka dráhy', laneLength(p)));
   article.append(stats);
 
-  if (!isTomorrow && p.warning && p.date === clock.date && hoursOverride(p, clock) === null) article.append(node('div', 'warning', p.warning));
+  const warning = hoursWarning(p, isTomorrow ? targetClock : clock);
+  if (warning) article.append(node('div', 'warning', warning));
   if (p.source_fetch_ok === false) {
     article.append(node('div', 'warning', 'Noční kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
   }
@@ -364,7 +373,8 @@ function renderData(data) {
   const reconstruction = pools.filter(p => p.status === 'reconstruction').length;
 
   if (isTomorrow) {
-    const withPublic = pools.filter(p => p.status !== 'reconstruction' && scheduleForTomorrow(p, clock).length > 0).length;
+    const tomorrow = shiftedClock(clock, 1);
+    const withPublic = pools.filter(p => !hoursWarning(p, tomorrow) && scheduleForDay(p, tomorrow).length > 0).length;
     summary.replaceChildren(
       pill(`${withPublic} se zítřejším časem pro veřejnost`),
       pill(`${pools.length} sledovaných míst`),
