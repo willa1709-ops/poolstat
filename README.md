@@ -13,7 +13,7 @@ jednorázově jej lze spustit také přes Actions → Pool status update → Run
 1. Spustí Python a browserové regresní testy.
 2. Stáhne všechny aktivní bazény podle konfigurace do `.tmp/pools.candidate.json`.
 3. Ověří aktuálnost, úspěšné načtení všech oficiálních zdrojů a platnost všech
-   nakonfigurovaných feedů drah včetně dnešního rozpisu. Ověří i vykreslení kandidáta.
+   nakonfigurovaných feedů drah včetně dnešního rozpisu, není-li potvrzeno celodenní uzavření. Ověří i vykreslení kandidáta.
 4. Teprve po úspěšných kontrolách nahradí `data/pools.json` a při změně vytvoří
    commit účtem `github-actions[bot]` a pushne jej na `main`.
 5. Ze stejného ověřeného snímku připraví a nasadí GitHub Pages. Browserový test
@@ -34,12 +34,20 @@ jednotlivých drah. Proto nemá `lane_feed_url`; nepřítomnost živého rozpisu
 u tohoto bazénu není chyba aktualizace. Stávající údaj `free_lanes_when_open`
 je hodnota z konfigurace, nikoli výsledek načtení obsazenosti z kalendáře.
 
-## Sváteční provoz
+## Mimořádný provoz
 
 Ověřené výjimky pro konkrétní datum patří do `date_hours` v konfiguraci
 bazénu. Klíčem je datum v Europe/Prague ve formátu `YYYY-MM-DD`, hodnotou
 seznam intervalů nebo `[]` pro zavřeno. Výjimka platí v kartách Dnes i Zítra
-a při výpočtu dostupnosti drah; bez ní se použije dosavadní rozvrh.
+a při výpočtu dostupnosti drah. Jinak aktualizace zkouší rozpoznat datovaná
+oznámení na oficiálních stránkách pro dnešek i zítřek. Jednoznačné hodiny
+nebo celodenní uzavření mají přednost před týdenním rozvrhem. Rozpoznaná,
+ale nejednoznačná změna se zobrazí jako nepotvrzená a volné dráhy se neodhadují.
+Když se žádná výjimka nerozpozná, zobrazí se běžný rozvrh.
+
+Na Štěpánce platí pro 25m bazén kvůli závodům 12. 12. 2026 zavřeno a
+13. 12. 2026 otevřeno od 15:00 podle [oznámení provozovatele](https://stepanka.bazenmb.cz/zavody-12-13-12-2026/).
+
 Pro Jičín jsou zadaná data od 23. 12. 2026 do 1. 1. 2027 podle
 [prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/uploads/dokumenty/sport-plus/sport_plus.pdf#page=2).
 
