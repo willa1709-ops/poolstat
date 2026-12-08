@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from contextlib import ExitStack
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,9 +26,14 @@ class RefreshTests(unittest.TestCase):
 
     @staticmethod
     def lane_feed(url, count, fetched_at):
+        today = datetime.fromisoformat(fetched_at).date()
         return {
             'source': 'test', 'source_url': url, 'fetched_at': fetched_at,
-            'days': {fetched_at[:10]: [{'from': '06:00', 'to': '24:00', 'free': count, 'known_lanes': count}]},
+            'days': {
+                (today + timedelta(days=offset)).isoformat(): [
+                    {'from': '06:00', 'to': '24:00', 'free': count, 'known_lanes': count}
+                ] for offset in (0, 1)
+            },
         }
 
     def generate(self):
@@ -59,6 +65,34 @@ class RefreshTests(unittest.TestCase):
         self.feed.side_effect = None
         self.feed.return_value = None
         with self.assertRaisesRegex(ValueError, 'lane feed is unavailable'):
+            self.generate()
+        self.assert_original_preserved()
+
+    def test_missing_or_empty_tomorrow_preserves_previous_snapshot(self):
+        for empty in (False, True):
+            with self.subTest(empty=empty):
+                def incomplete_feed(url, count, fetched_at):
+                    result = self.lane_feed(url, count, fetched_at)
+                    tomorrow = (datetime.fromisoformat(fetched_at).date() + timedelta(days=1)).isoformat()
+                    if empty:
+                        result['days'][tomorrow] = []
+                    else:
+                        del result['days'][tomorrow]
+                    return result
+
+                self.feed.side_effect = incomplete_feed
+                with self.assertRaisesRegex(ValueError, "jablonec: tomorrow's configured lane feed is unavailable"):
+                    self.generate()
+                self.assert_original_preserved()
+
+    def test_invalid_tomorrow_lane_count_preserves_previous_snapshot(self):
+        def invalid_feed(url, count, fetched_at):
+            result = self.lane_feed(url, count, fetched_at)
+            tomorrow = (datetime.fromisoformat(fetched_at).date() + timedelta(days=1)).isoformat()
+            result['days'][tomorrow][0]['free'] = count + 1
+            return result
+        self.feed.side_effect = invalid_feed
+        with self.assertRaisesRegex(ValueError, 'invalid lane count'):
             self.generate()
         self.assert_original_preserved()
 
