@@ -287,7 +287,7 @@ function detailsNote(text) {
   return details;
 }
 
-function card(p, clock, view, stale) {
+function card(p, clock, view, stale, laneFeedGaps) {
   const isTomorrow = view === 'tomorrow';
   const targetClock = visitClock(clock, view);
   const targetLive = liveState(p, targetClock);
@@ -329,6 +329,9 @@ function card(p, clock, view, stale) {
 
   const warning = hoursWarning(p, isTomorrow ? targetClock : clock);
   if (warning) article.append(node('div', 'warning', warning));
+  if (laneFeedGaps?.includes(targetClock.date)) {
+    article.append(node('div', 'warning', 'Rozpis drah pro tento den není dostupný.'));
+  }
   if (p.source_fetch_ok === false) {
     article.append(node('div', 'warning', 'Kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
   }
@@ -379,7 +382,7 @@ function renderData(data) {
   setActiveTab(currentView);
   const age = staleHours(data.generated_at);
   const stale = age === null || age > 30;
-  grid.replaceChildren(...pools.map(p => card(p, clock, currentView, stale)));
+  grid.replaceChildren(...pools.map(p => card(p, clock, currentView, stale, data.lane_feed_gaps?.[p.id])));
 
   const reconstruction = pools.filter(p => p.status === 'reconstruction').length;
 

@@ -12,26 +12,61 @@ on:
   schedule:
     - cron: "0 6 * * *"
       timezone: "Europe/Prague"
+    - cron: "17 8 * * *"
+      timezone: "Europe/Prague"
 
 permissions:
   contents: read
 
+# Main push, both schedules and main dispatch share one lock through deployment.
 concurrency:
   group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
+  scheduled-refresh:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    outputs:
+      due: ${{ steps.plan.outputs.due }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check whether today's complete snapshot is already published
+        id: plan
+        run: |
+          due=true
+          if test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "data/pools.json"; then
+            due=$(python3 scripts/refresh_due.py data/pools.json)
+          fi
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: scheduled-refresh
+    if: >-
+      ${{ !cancelled() && (needs.scheduled-refresh.result == 'skipped' ||
+      (needs.scheduled-refresh.result == 'success' && needs.scheduled-refresh.outputs.due == 'true')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       pages: write
     outputs:
       generated_at: ${{ steps.data.outputs.generated_at }}
+      source_sha: ${{ steps.source.outputs.sha }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
+          persist-credentials: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+
+      - name: Record source revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Python
         uses: actions/setup-python@v7
@@ -54,11 +89,11 @@ jobs:
           npm test
 
       - name: Generate candidate pool data
-        run: python scripts/update_data.py --output .tmp/pools.candidate.json
+        run: python scripts/update_data.py --allow-missing-lanes --output .tmp/pools.candidate.json
 
       - name: Validate generated data
         run: |
-          python scripts/check_links.py --require-live --data .tmp/pools.candidate.json
+          python scripts/check_links.py --require-live --allow-missing-lanes --data .tmp/pools.candidate.json
           DATA_FILE=.tmp/pools.candidate.json npm test
 
       - name: Accept validated snapshot
@@ -116,6 +151,9 @@ jobs:
         uses: actions/deploy-pages@v5
 
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -129,10 +167,11 @@ jobs:
           npm test
 
   external-links:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'

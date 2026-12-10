@@ -162,6 +162,44 @@ class RefreshTests(unittest.TestCase):
                     self.generate()
                 self.assert_original_preserved()
 
+    def test_degraded_refresh_keeps_healthy_pools_current_during_repeated_outages(self):
+        for elapsed in (0, 3):
+            with self.subTest(days_since_outage=elapsed):
+                now = self.now + timedelta(days=elapsed)
+                for module in ('scripts.update_data', 'scripts.check_links'):
+                    clock = self.mocks.enter_context(patch(f'{module}.datetime', wraps=datetime))
+                    clock.now.return_value = now
+                today = now.date().isoformat()
+                tomorrow = (now.date() + timedelta(days=1)).isoformat()
+
+                def feed(url, count, fetched_at):
+                    result = self.lane_feed(url, count, fetched_at)
+                    if 'jablonec' in url:
+                        if elapsed:
+                            return None
+                        del result['days'][tomorrow]
+                    return result
+
+                self.feed.side_effect = feed
+                update_data.main(self.output, allow_missing_lanes=True)
+                payload = json.loads(self.output.read_text())
+                expected = {'jablonec': [today, tomorrow] if elapsed else [tomorrow]}
+                self.assertEqual(payload['lane_feed_gaps'], expected)
+                self.assertEqual(validate_refresh(self.config, payload, allow_missing_lanes=True), expected)
+                pools = {p['id']: p for p in payload['pools']}
+                self.assertEqual(pools['jicin']['date'], today)
+                self.assertIn(tomorrow, pools['jicin']['lane_availability']['days'])
+                if elapsed:
+                    self.assertIsNone(pools['jablonec']['lane_availability'])
+
+    def test_snapshot_generated_before_prague_midnight_is_rejected_after_it(self):
+        payload = self.generate()
+        payload['generated_at'] = '2026-12-09T23:59:00+01:00'
+        with patch('scripts.check_links.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 10, 0, 1, tzinfo=update_data.TZ)
+            with self.assertRaisesRegex(ValueError, 'current Prague date'):
+                validate_refresh(self.config, payload, allow_missing_lanes=True)
+
     def test_invalid_tomorrow_lane_count_preserves_previous_snapshot(self):
         def invalid_feed(url, count, fetched_at):
             result = self.lane_feed(url, count, fetched_at)
@@ -169,9 +207,11 @@ class RefreshTests(unittest.TestCase):
             result['days'][tomorrow][0]['free'] = count + 1
             return result
         self.feed.side_effect = invalid_feed
-        with self.assertRaisesRegex(ValueError, 'invalid lane count'):
-            self.generate()
-        self.assert_original_preserved()
+        for allow_missing in (False, True):
+            with self.subTest(allow_missing=allow_missing):
+                with self.assertRaisesRegex(ValueError, 'invalid lane count'):
+                    update_data.main(self.output, allow_missing_lanes=allow_missing)
+                self.assert_original_preserved()
 
     def test_invalid_lane_count_preserves_previous_snapshot(self):
         def invalid_feed(url, count, fetched_at):

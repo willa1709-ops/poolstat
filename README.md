@@ -5,18 +5,23 @@ jsou v `config/pools.json`; publikovaný snímek je `data/pools.json`.
 
 ## Denní aktualizace a nasazení
 
-Stávající workflow `.github/workflows/pages.yml` běží každý den v **06:00
-Europe/Prague**, tedy včetně přechodu mezi letním a zimním časem. GitHub může
-plánovaný běh zpozdit nebo vynechat. V historii Actions porovnávejte
-plán s časem vytvoření běhu a časem poslední publikace. Stejný postup spouští push na `main`;
-jednorázově jej lze spustit také přes Actions → Pool status update → Run workflow.
+Workflow `.github/workflows/pages.yml` má hlavní plán v **06:00** a záložní
+plán v **08:17** v pásmu **Europe/Prague**. Oba plánované běhy, push na
+`main` a ruční aktualizace na `main` sdílejí zámek od načtení po nasazení.
+Plánovaný běh přeskočí práci, pokud je poslední commit denní datová
+aktualizace a GitHub Pages už poskytují shodný úplný snímek z dnešního
+pražského data. Chybějící údaje o drahách, jiný snímek na Pages nebo
+nedostupnost Pages vedou k dalšímu pokusu. GitHub může zpozdit oba plány.
+Ruční spuštění je dostupné v Actions → Pool status update → Run workflow
+s větví `main`; kontrolu již publikovaného snímku přeskočí.
 
 1. Spustí Python a browserové regresní testy.
 2. Stáhne všechny aktivní bazény podle konfigurace do `.tmp/pools.candidate.json`.
-3. Ověří aktuálnost, úspěšné načtení všech oficiálních zdrojů a platnost všech
-   nakonfigurovaných feedů drah. Pro dnešek i zítřek v Europe/Prague vyžaduje
-   neprázdný rozpis pro každý den bez potvrzené celodenní uzavírky.
-   Ověří i vykreslení kandidáta.
+3. Ověří aktuálnost, úspěšné načtení oficiálních zdrojů, formát a původ drah
+   a vykreslení kandidáta. Chybějící dny u feedů zapíše do `lane_feed_gaps`
+   a na kartě daného bazénu je označí jako nedostupné. Ostatní dostupné
+   údaje se zveřejní. Potvrzená celodenní uzavírka rozpis pro svůj den
+   nevyžaduje.
 4. Teprve po úspěšných kontrolách nahradí `data/pools.json` a při změně vytvoří
    commit účtem `github-actions[bot]` a pushne jej na `main`.
 5. Ze stejného ověřeného snímku připraví a nasadí GitHub Pages. Browserový test
@@ -28,10 +33,11 @@ ani nenasazují web. K zápisu je potřeba `contents: write`, pro Pages také
 `pages: write` a při nasazování `id-token: write`. Pokud ochrana větve zápis
 botovi zakazuje, krok push selže a nasazení se neprovede.
 
-Chybějící rozpis pro některý požadovaný den může zastavit aktualizaci i při
-přechodu na nový týden. Chyba načítání nebo validace ukončí aktualizaci neúspěšně. Předchozí verzovaná
-data i nasazený web zůstanou zachované. Generátor navíc zapisuje až po validaci
-a soubor nahrazuje atomicky. Případné problémy sledujte v Actions.
+Chyba načítání oficiálních stránek nebo neplatný formát dat zablokuje zápis
+kandidáta. Generátor zapisuje atomicky po validaci. Přísná kontrola bez
+`--allow-missing-lanes` navíc vyžaduje neprázdný rozpis pro každý z obou
+dnů bez potvrzené celodenní uzavírky. Výsledky provozních kontrol a report
+externích odkazů jsou v Actions.
 
 Výšinka v Turnově poskytuje veřejný Google kalendář programu, ale ne obsazenost
 jednotlivých drah. Při otevření bazénu se proto zobrazuje neznámý počet
@@ -73,3 +79,6 @@ python scripts/update_data.py --output .tmp/pools.candidate.json
 python scripts/check_links.py --require-live --data .tmp/pools.candidate.json
 DATA_FILE=.tmp/pools.candidate.json npm test
 ```
+
+Produkční režim použijete přidáním `--allow-missing-lanes` ke generátoru
+a validaci živého snímku.

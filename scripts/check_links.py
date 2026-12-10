@@ -88,21 +88,26 @@ def validate_payload(config, payload):
                 raise ValueError(f"{pool['id']}: published {field} differs from configuration")
 
 
-def validate_refresh(config, payload):
-    """Reject a partial refresh before it can replace the last valid snapshot."""
+def validate_refresh(config, payload, *, allow_missing_lanes=False):
+    """Validate a fresh snapshot and return missing lane dates for each affected pool."""
     validate_payload(config, payload)
     if payload.get('timezone') != 'Europe/Prague':
         raise ValueError('Expected Europe/Prague timezone')
     generated = datetime.fromisoformat(payload['generated_at'])
     if generated.tzinfo is None:
         raise ValueError('generated_at must include a timezone')
-    age = datetime.now(generated.tzinfo) - generated
+    prague = ZoneInfo('Europe/Prague')
+    now = datetime.now(prague)
+    age = now.astimezone(generated.tzinfo) - generated
     if not -timedelta(minutes=5) <= age <= timedelta(hours=1):
         raise ValueError('Generated snapshot is not fresh')
-    current_day = generated.astimezone(ZoneInfo('Europe/Prague')).date()
+    current_day = generated.astimezone(prague).date()
+    if current_day != now.date():
+        raise ValueError('Snapshot does not cover the current Prague date')
     today = current_day.isoformat()
     tomorrow = (current_day + timedelta(days=1)).isoformat()
     expected = {p['id']: p for p in config}
+    gaps = {}
     for pool in payload['pools']:
         original = expected[pool['id']]
         if pool.get('weekly_hours') != original.get('weekly_hours'):
@@ -132,7 +137,9 @@ def validate_refresh(config, payload):
             closed = overrides.get(day, exceptions.get(day, {}).get('intervals')) == []
             slots = days.get(day) if isinstance(days, dict) else None
             if not closed and not slots:
-                raise ValueError(f"{pool['id']}: {label}'s configured lane feed is unavailable ({day})")
+                if not allow_missing_lanes:
+                    raise ValueError(f"{pool['id']}: {label}'s configured lane feed is unavailable ({day})")
+                gaps.setdefault(pool['id'], []).append(day)
         if lanes is None:
             continue
         if not isinstance(days, dict):
@@ -140,6 +147,8 @@ def validate_refresh(config, payload):
         if lanes.get('fetched_at') != payload['generated_at'] or lanes.get('source_url') != original['lane_feed_url']:
             raise ValueError(f"{pool['id']}: lane feed provenance differs from configuration")
         for day, slots in days.items():
+            if not isinstance(slots, list):
+                raise ValueError(f"{pool['id']}: invalid lane slots for {day}")
             datetime.strptime(day, '%Y-%m-%d')
             previous_end = 0
             for slot in slots:
@@ -154,20 +163,32 @@ def validate_refresh(config, payload):
                 if slot['known_lanes'] != original['total_lanes'] or type(slot['free']) is not int or not 0 <= slot['free'] <= original['total_lanes']:
                     raise ValueError(f"{pool['id']}: invalid lane count")
                 previous_end = end
+    return gaps
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', type=Path)
     parser.add_argument('--require-live', action='store_true', help='Require a complete, fresh snapshot from every configured source')
+    parser.add_argument('--allow-missing-lanes', action='store_true',
+                        help='Allow missing lane dates and verify they are identified in the snapshot')
     args = parser.parse_args()
+    if args.allow_missing_lanes and not args.require_live:
+        parser.error('--allow-missing-lanes needs --require-live')
+    if args.require_live and not args.data:
+        parser.error('--require-live needs --data')
     config = json.loads((ROOT / 'config/pools.json').read_text(encoding='utf-8'))
     validate_config(config)
     if args.data:
-        validate = validate_refresh if args.require_live else validate_payload
-        validate(config, json.loads(args.data.read_text(encoding='utf-8')))
-    elif args.require_live:
-        parser.error('--require-live needs --data')
+        payload = json.loads(args.data.read_text(encoding='utf-8'))
+        if args.require_live:
+            gaps = validate_refresh(config, payload, allow_missing_lanes=args.allow_missing_lanes)
+            if args.allow_missing_lanes and payload.get('lane_feed_gaps') != gaps:
+                raise ValueError('Snapshot lane feed gaps differ from validation')
+            for pool_id, days in gaps.items():
+                print(f'Missing lane data for {pool_id}: {", ".join(days)}')
+        else:
+            validate_payload(config, payload)
     print(f'Configured links valid for {len(config)} pools')
 
 

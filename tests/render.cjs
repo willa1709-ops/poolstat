@@ -306,6 +306,47 @@ function expected(p) {
       assert.match(await jablonec.locator('.stat').filter({hasText:'Volné dráhy zítra'}).textContent(),/\? \/ 8/);
       await mobile.close();
     }
+    if (!remote) {
+      const midnight = await browser.newPage({timezoneId:'America/New_York'});
+      const initial = new Date('2026-12-10T22:59:00Z');
+      await midnight.clock.install({time:new Date(initial.getTime() - 10000)});
+      await midnight.clock.pauseAt(initial);
+      const schedule = free => [{from:'08:00',to:'20:00',free}];
+      const nearby = config.filter(pool => ['jablonec','jicin'].includes(pool.id))
+        .map(pool => ({...pool, lane_availability:{days:pool.id === 'jicin'
+          ? {'2026-12-11':schedule(1), '2026-12-12':schedule(2)}
+          : {'2026-12-11':schedule(3)}}}));
+      const payload = {...fixture, generated_at:'2026-12-09T23:00:00Z', pools:nearby,
+        lane_feed_gaps:{jablonec:['2026-12-12']}};
+      await midnight.route('**/data/pools.json*',route=>route.fulfill({json:payload}));
+      await midnight.goto(base);
+      await midnight.getByRole('heading',{name:'Aqua centrum'}).waitFor();
+      const visit = midnight.getByRole('textbox',{name:'Čas návštěvy'});
+      await visit.fill('1600');
+      await visit.press('Enter');
+      await midnight.getByRole('tab',{name:'Zítra',exact:true}).click();
+      const laneValue = city => midnight.locator('.card').filter({hasText:city})
+        .locator('.stat').filter({hasText:/dráhy.*v 16:00/i}).locator('.value').textContent();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+      assert.equal(await laneValue('Jablonec nad Nisou'),'3 / 8');
+      await midnight.clock.runFor(60000);
+      assert.equal(await laneValue('Jičín'),'2 / 2');
+      assert.equal(await laneValue('Jablonec nad Nisou'),'? / 8');
+      await midnight.getByText('Rozpis drah pro tento den není dostupný.').waitFor();
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+
+      // At exactly 30 hours the known count remains available; beyond it the
+      // next render hides even date-matching lane data from the old snapshot.
+      await midnight.clock.setFixedTime(new Date('2026-12-11T05:00:00Z'));
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+      await midnight.clock.setFixedTime(new Date('2026-12-11T05:00:01Z'));
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'? / 2');
+      await midnight.getByRole('status').getByText(/data jsou 30 h stará/).waitFor();
+      await midnight.close();
+    }
     assert.deepEqual(errors,[]);
     console.log('Rendered links pass in both tabs' + (remote ? '; deployed data are fresh' : ' and optional-link fixtures'));
   } finally {if(browser) await browser.close();if(server) server.close();}
