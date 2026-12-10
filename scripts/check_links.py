@@ -126,16 +126,20 @@ def validate_refresh(config, payload):
         if not original.get('lane_feed_url'):
             continue
         lanes = pool.get('lane_availability')
-        closed = (
-            original.get('date_hours', {}).get(today, exceptions.get(today, {}).get('intervals')) == []
-        )
-        if lanes is None and closed:
+        days = lanes.get('days') if isinstance(lanes, dict) else None
+        overrides = original.get('date_hours', {})
+        for day, label in ((today, 'today'), (tomorrow, 'tomorrow')):
+            closed = overrides.get(day, exceptions.get(day, {}).get('intervals')) == []
+            slots = days.get(day) if isinstance(days, dict) else None
+            if not closed and not slots:
+                raise ValueError(f"{pool['id']}: {label}'s configured lane feed is unavailable ({day})")
+        if lanes is None:
             continue
-        if not isinstance(lanes, dict) or (not closed and not lanes.get('days', {}).get(today)):
-            raise ValueError(f"{pool['id']}: today's configured lane feed is unavailable")
+        if not isinstance(days, dict):
+            raise ValueError(f"{pool['id']}: invalid lane feed days")
         if lanes.get('fetched_at') != payload['generated_at'] or lanes.get('source_url') != original['lane_feed_url']:
             raise ValueError(f"{pool['id']}: lane feed provenance differs from configuration")
-        for day, slots in lanes['days'].items():
+        for day, slots in days.items():
             datetime.strptime(day, '%Y-%m-%d')
             previous_end = 0
             for slot in slots:
