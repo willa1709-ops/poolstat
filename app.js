@@ -1,6 +1,7 @@
 const grid = document.querySelector('#grid');
 const summary = document.querySelector('#summary');
 const updated = document.querySelector('#updated');
+const dataStatus = document.querySelector('#data-status');
 const reload = document.querySelector('#reload');
 const pageTitle = document.querySelector('#page-title');
 const tabToday = document.querySelector('#tab-today');
@@ -399,11 +400,13 @@ function renderData(data) {
     );
   }
 
-  if (age !== null && stale) {
-    summary.append(pill(`pozor: data jsou ${Math.floor(age)} h stará`));
+  const warnings = [];
+  if (refreshFailed) warnings.push('Načtení selhalo. Zobrazují se naposledy načtená data.');
+  if (age !== null && stale) warnings.push(`Pozor, data jsou ${Math.floor(age)} h stará.`);
+  const warningText = warnings.join(' ');
+  if (dataStatus.textContent !== warningText) {
+    dataStatus.replaceChildren(...(warningText ? [node('div', 'warning', warningText)] : []));
   }
-
-  if (refreshFailed) summary.append(pill('Načtení selhalo. Zobrazují se naposledy načtená data.'));
   const d = new Date(data.generated_at);
   updated.textContent = age === null
     ? 'Čas aktualizace není známý'

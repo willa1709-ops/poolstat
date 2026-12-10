@@ -277,7 +277,10 @@ function expected(p) {
       assert.match(await selected.textContent(),/2 \/ 8/);
       fail = true;
       await reload.tap();
-      await mobile.getByText(/Zobrazují se naposledy načtená data/).waitFor();
+      const failure = mobile.getByRole('status').getByText(/Zobrazují se naposledy načtená data/);
+      await failure.waitFor();
+      const bounds = await failure.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
       assert.match(await selected.textContent(),/2 \/ 8/);
       await mobile.getByRole('tab',{name:'Zítra',exact:true}).tap();
       assert.equal(await opening(jablonec),'—');
@@ -286,7 +289,7 @@ function expected(p) {
       fail = false;
       generatedAt = '2026-12-29T12:00:00Z';
       await reload.tap();
-      await mobile.getByText(/data jsou 35 h stará/).waitFor();
+      await mobile.getByRole('status').getByText(/data jsou 35 h stará/).waitFor();
       assert.match(await selected.textContent(),/\? \/ 8/);
       assert.equal(await mobile.getByText(/Zobrazují se naposledy načtená data/).count(),0);
       await now.tap();
