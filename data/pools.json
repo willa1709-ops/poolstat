@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:43:38+01:00",
+  "generated_at": "2026-12-10T22:42:50+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -48,16 +48,75 @@
           ]
         ]
       },
-      "notes": "Pro veřejnost dle provozní doby bazénu.",
+      "date_hours": {
+        "2026-12-22": [
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-23": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-24": [],
+        "2026-12-25": [],
+        "2026-12-26": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "2026-12-27": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "2026-12-28": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-29": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-30": [
+          [
+            "14:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-31": [],
+        "2027-01-01": [],
+        "2027-01-02": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "2027-01-03": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ]
+      },
+      "notes": "Kalendář uvádí program bazénu. Počet volných drah není k dispozici.",
       "lane_source_url": "https://calendar.google.com/calendar/embed?bgcolor=%23ffffff&color=%230F4B38&color=%235229A3&color=%23B1365F&color=%23B1440E&ctz=Europe%2FPrague&height=600&mode=WEEK&showTz=0&src=bqettkjududod4avmcdn83pc44%40group.calendar.google.com&src=f1rsuu7eiiiasjr9ula9siei4g%40group.calendar.google.com&src=it9gt2cnsiq3vma7qcc9m029t4%40group.calendar.google.com&src=kck840n1fbctjerc2ktlq0r24o%40group.calendar.google.com&title=Aktu%C3%A1ln%C3%AD+program+na+baz%C3%A9nu&wkst=2",
       "lane_lengths_m": [
         16.5
       ],
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
-      "free_lanes_when_open": 4,
       "lane_source_label": "Kalendář",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -121,6 +180,53 @@
           ]
         ]
       },
+      "date_hours": {
+        "2026-12-23": [
+          [
+            "06:00",
+            "21:30"
+          ]
+        ],
+        "2026-12-24": [],
+        "2026-12-25": [],
+        "2026-12-26": [
+          [
+            "08:00",
+            "21:30"
+          ]
+        ],
+        "2026-12-27": [
+          [
+            "08:00",
+            "20:00"
+          ]
+        ],
+        "2026-12-28": [
+          [
+            "08:00",
+            "21:30"
+          ]
+        ],
+        "2026-12-29": [
+          [
+            "08:00",
+            "21:30"
+          ]
+        ],
+        "2026-12-30": [
+          [
+            "08:00",
+            "21:30"
+          ]
+        ],
+        "2026-12-31": [
+          [
+            "08:00",
+            "14:00"
+          ]
+        ],
+        "2027-01-01": []
+      },
       "notes": "O víkendech 8:00–10:00 může platit omezená kapacita. Sledují se i plánované změny provozu.",
       "lane_source_url": "https://sportjablonec.isportsystem.cz/",
       "lane_lengths_m": [
@@ -128,7 +234,7 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -142,7 +248,7 @@
       "lane_availability": {
         "source": "jduplavat.cz",
         "source_url": "https://jduplavat.cz/koupaliste/bazen-sport-jablonec-nad-nisou",
-        "fetched_at": "2026-12-10T21:43:38+01:00",
+        "fetched_at": "2026-12-10T22:42:50+01:00",
         "days": {
           "2026-12-10": [
             {
@@ -861,6 +967,12 @@
         ]
       },
       "date_hours": {
+        "2026-12-22": [
+          [
+            "14:00",
+            "21:00"
+          ]
+        ],
         "2026-12-23": [
           [
             "10:00",
@@ -919,7 +1031,7 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -933,7 +1045,7 @@
       "lane_availability": {
         "source": "jduplavat.cz",
         "source_url": "https://jduplavat.cz/koupaliste/aqua-centrum-jicin",
-        "fetched_at": "2026-12-10T21:43:38+01:00",
+        "fetched_at": "2026-12-10T22:42:50+01:00",
         "days": {
           "2026-12-10": [
             {
@@ -1193,18 +1305,18 @@
       "name": "Městský plavecký bazén",
       "city": "Liberec",
       "total_lanes": null,
-      "source_url": "https://www.liberec.cz/",
+      "source_url": "https://www.liberec.cz/bazen/",
       "source_kind": "reconstruction",
       "weekly_hours": {},
       "status": "reconstruction",
-      "expected_opening": "2027-09",
+      "expected_opening": "léto 2027",
       "notes": "Hlavní areál je v rekonstrukci. Přesné datum znovuotevření zatím není stanoveno.",
       "lane_source_url": null,
       "lane_lengths_m": [
         50,
         25
       ],
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": null,
       "open_now": false,
@@ -1282,21 +1394,21 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "10:00–22:00",
-      "current_public_block": "10:00–22:00",
-      "free_lanes_now": 6,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2026-12-10T21:43:38+01:00",
+        "fetched_at": "2026-12-10T22:42:50+01:00",
         "days": {
           "2026-12-07": [
             {
@@ -1671,7 +1783,7 @@
             "08:00"
           ],
           [
-            "14:30",
+            "14:00",
             "22:00"
           ]
         ],
@@ -1743,21 +1855,21 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "06:00–08:00, 14:00–22:00",
-      "current_public_block": "14:00–22:00",
-      "free_lanes_now": 5,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2026-12-10T21:43:38+01:00",
+        "fetched_at": "2026-12-10T22:42:50+01:00",
         "days": {
           "2026-12-07": [
             {
@@ -2132,21 +2244,21 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2026-12-10T21:43:38+01:00",
+      "fetched_at": "2026-12-10T22:42:50+01:00",
       "date": "2026-12-10",
       "source_fetch_ok": true,
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "06:00–08:00, 12:30–16:00, 18:00–22:00",
-      "current_public_block": "18:00–22:00",
-      "free_lanes_now": 6,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "jduplavat.cz",
         "source_url": "https://jduplavat.cz/koupaliste/plavecky-areal-hloubetin",
-        "fetched_at": "2026-12-10T21:43:38+01:00",
+        "fetched_at": "2026-12-10T22:42:50+01:00",
         "days": {
           "2026-12-10": [
             {
@@ -2630,5 +2742,6 @@
       }
     }
   ],
-  "notice": "Volné dráhy se zobrazí jen tam, kde má každá dráha pro daný čas explicitní stav. Chybějící data se neodhadují."
+  "notice": "Volné dráhy se zobrazí jen tam, kde má každá dráha pro daný čas explicitní stav. Chybějící data se neodhadují.",
+  "lane_feed_gaps": {}
 }
