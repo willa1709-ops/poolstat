@@ -120,6 +120,8 @@ h1 {
   color:#38566c;
 }
 
+#data-status:not(:empty) { margin-bottom:16px; }
+
 .summary {
   display:flex;
   gap:10px;

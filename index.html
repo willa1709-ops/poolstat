@@ -10,7 +10,7 @@
   <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Přehled</title>
-  <link rel="stylesheet" href="./style.css?v=20261125-2">
+  <link rel="stylesheet" href="./style.css?v=20261210-1">
 </head>
 <body>
   <main class="wrap">
@@ -31,10 +31,12 @@
     <section class="time-controls" aria-label="Čas návštěvy">
       <label for="visit-time">Čas návštěvy</label>
       <div class="time-fields">
-      <input id="visit-time" type="text" inputmode="numeric" placeholder="HH:MM" maxlength="5" autocomplete="off" spellcheck="false">
+      <input id="visit-time" type="text" inputmode="numeric" enterkeyhint="done" placeholder="HH:MM" maxlength="5" autocomplete="off" spellcheck="false">
       <button id="time-now" class="button" type="button">Teď</button>
       </div>
     </section>
+
+    <div id="data-status" role="status"></div>
 
     <section class="summary" id="summary" aria-label="Souhrn"></section>
 
@@ -58,6 +60,6 @@
       <span>Neznámé údaje raději nezobrazujeme jako odhad.</span>
     </footer>
   </main>
-  <script src="./app.js?v=20261208-1" defer></script>
+  <script src="./app.js?v=20261210-3" defer></script>
 </body>
 </html>

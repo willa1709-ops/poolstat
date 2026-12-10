@@ -7,6 +7,7 @@ from scripts import update_data
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from scripts.check_availability import configured_urls
 from scripts.check_links import validate_config, validate_payload
 from scripts.update_data import detect_exception
 
@@ -15,6 +16,16 @@ CONFIG = json.loads(Path('config/pools.json').read_text())
 class ValidationTests(unittest.TestCase):
     def test_config(self):
         validate_config(CONFIG)
+
+    def test_availability_includes_and_deduplicates_hidden_sources(self):
+        shared = 'https://example.org/shared'
+        feed = 'https://example.org/feed'
+        notice = 'https://example.org/notice'
+        pools = [
+            {'source_url': shared, 'updates_url': shared, 'lane_feed_url': feed},
+            {'source_url': shared, 'lane_source_url': feed, 'check_urls': [shared, notice]},
+        ]
+        self.assertEqual(configured_urls(pools), sorted([shared, feed, notice]))
 
     def test_bad_config(self):
         for patch in ({'source_url': None}, {'source_url': 'https://bad host/'},

@@ -356,7 +356,7 @@ def free_lanes_at(lane_availability, now: datetime):
     return None
 
 
-def main(output: Path | None = None):
+def main(output: Path | None = None, *, allow_missing_lanes=False):
     output = output if output is not None else OUT
     pools = json.loads(CONFIG.read_text(encoding="utf-8"))
     validate_config(pools)
@@ -455,7 +455,7 @@ def main(output: Path | None = None):
         "pools": result,
         "notice": "Volné dráhy se zobrazí jen tam, kde má každá dráha pro daný čas explicitní stav. Chybějící data se neodhadují."
     }
-    validate_refresh(pools, payload)
+    payload["lane_feed_gaps"] = validate_refresh(pools, payload, allow_missing_lanes=allow_missing_lanes)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
@@ -476,4 +476,7 @@ def main(output: Path | None = None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Fetch and atomically save a complete, validated pool snapshot.')
     parser.add_argument('--output', type=Path, help='Candidate output path; defaults to data/pools.json')
-    main(parser.parse_args().output)
+    parser.add_argument('--allow-missing-lanes', action='store_true',
+                        help='Publish verified hours and lane schedules from the available sources')
+    args = parser.parse_args()
+    main(args.output, allow_missing_lanes=args.allow_missing_lanes)

@@ -151,14 +151,16 @@ function expected(p) {
         ['2026-12-23','2026-12-24','2026-12-31','2027-01-01'].map(day=>
           [day,[{from:'06:00',to:'21:00',free:2}]]))};
       await page.unrouteAll({behavior:'wait'});
+      let generatedAt;
       await page.route('**/data/pools.json*',route=>route.fulfill({json:{
-        ...fixture,pools:[{...jicin,lane_availability,date:'2026-12-24',
+        ...fixture,generated_at:generatedAt,pools:[{...jicin,lane_availability,date:'2026-12-24',
           public_hours_today:'06:00–08:00, 15:00–21:00',hours_uncertain:true}]
       }}));
       const poolCard = page.locator('#grid .card').filter({hasText:'Jičín'});
       const opening = () => poolCard.locator('.stat-primary .value').textContent();
       const available = label => poolCard.locator('.stat').filter({hasText:label}).locator('.value').textContent();
       async function viewAt(instant, tab) {
+        generatedAt = instant;
         await page.clock.setFixedTime(new Date(instant));
         await page.reload();
         await poolCard.waitFor();
@@ -196,10 +198,11 @@ function expected(p) {
       const state = () => card.locator('.state').innerText();
       const opening = () => card.locator('.stat-primary .value').textContent();
       const lanes = () => card.locator('.stat').filter({hasText:/Volné dráhy zítra/}).locator('.value').textContent();
-      let data;
+      let data, generatedAt;
       await page.unrouteAll({behavior:'wait'});
-      await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,pools:[data]}}));
+      await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,generated_at:generatedAt,pools:[data]}}));
       async function tomorrowAt(time) {
+        generatedAt = time;
         await page.clock.setFixedTime(new Date(time));
         await page.reload();
         await card.waitFor();
@@ -230,6 +233,119 @@ function expected(p) {
       assert.match(await page.locator('#summary').innerText(),/0 se zítřejším časem/);
       await tomorrowAt('2026-12-14T10:00:00Z');
       assert.equal(await opening(),'10:00–22:00');
+    }
+    if (!remote) {
+      const mobile = await browser.newPage({
+        viewport:{width:320,height:760}, isMobile:true, hasTouch:true,
+        timezoneId:'America/New_York'
+      });
+      const instant = '2026-12-30T23:15:00Z'; // 31 December in Prague.
+      await mobile.clock.setFixedTime(new Date(instant));
+      const pools = config.map(pool => pool.id === 'jablonec' ? {...pool,
+        lane_availability:{days:{'2026-12-31':[{from:'08:00',to:'14:00',free:2}]}}
+      } : pool);
+      let fail = true;
+      let generatedAt = '2026-12-30T23:00:00Z';
+      await mobile.route('**/data/pools.json*',route => fail
+        ? route.fulfill({status:503})
+        : route.fulfill({json:{...fixture,generated_at:generatedAt,pools}}));
+      const reload = mobile.getByRole('button',{name:'Načíst znovu'});
+      const jablonec = mobile.locator('.card').filter({hasText:'Jablonec nad Nisou'});
+      const turnov = mobile.locator('.card').filter({hasText:'Výšinka'});
+      const opening = card => card.locator('.stat-primary .value').textContent();
+      const selected = jablonec.locator('.stat').filter({hasText:/v 08:00/});
+      const time = mobile.getByRole('textbox',{name:'Čas návštěvy'});
+      const now = mobile.getByRole('button',{name:'Teď',exact:true});
+      await mobile.goto(base);
+      await mobile.getByText('Data se nepodařilo načíst.').waitFor();
+      fail = false;
+      await reload.tap();
+      await jablonec.waitFor();
+      assert.equal(await opening(jablonec),'08:00–14:00');
+      assert.equal(await opening(turnov),'—');
+      assert.match(await mobile.locator('#updated').textContent(),/31\.\s*12\.\s*2026.*0:00:00/);
+      assert.equal(await time.getAttribute('inputmode'),'numeric');
+      for (const width of [320,390]) {
+        await mobile.setViewportSize({width,height:760});
+        assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const [field, button] = await Promise.all([time.boundingBox(),now.boundingBox()]);
+        assert.ok(Math.abs(field.y + field.height / 2 - button.y - button.height / 2) <= 1);
+      }
+      await time.fill('0800');
+      await time.press('Enter');
+      assert.equal(await time.inputValue(),'08:00');
+      assert.match(await selected.textContent(),/2 \/ 8/);
+      fail = true;
+      await reload.tap();
+      const failure = mobile.getByRole('status').getByText(/Zobrazují se naposledy načtená data/);
+      await failure.waitFor();
+      const bounds = await failure.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
+      assert.match(await selected.textContent(),/2 \/ 8/);
+      await mobile.getByRole('tab',{name:'Zítra',exact:true}).tap();
+      assert.equal(await opening(jablonec),'—');
+      assert.equal(await opening(turnov),'—');
+      await mobile.getByRole('tab',{name:'Dnes',exact:true}).tap();
+      fail = false;
+      generatedAt = '2026-12-29T12:00:00Z';
+      await reload.tap();
+      await mobile.getByRole('status').getByText(/data jsou 35 h stará/).waitFor();
+      assert.match(await selected.textContent(),/\? \/ 8/);
+      assert.equal(await mobile.getByText(/Zobrazují se naposledy načtená data/).count(),0);
+      await now.tap();
+      assert.equal(await time.inputValue(),'00:15');
+
+      generatedAt = '2027-01-02T05:00:00Z';
+      await mobile.clock.setFixedTime(new Date('2027-01-02T15:00:00Z'));
+      await reload.tap();
+      await mobile.getByText(/2\.\s*1\.\s*2027.*6:00:00/).waitFor();
+      assert.equal(await opening(turnov),'14:00–19:00');
+      assert.match(await turnov.locator('.stat').filter({hasText:'Volné dráhy teď'}).textContent(),/\? \/ 4/);
+      await mobile.getByRole('tab',{name:'Zítra',exact:true}).tap();
+      assert.equal(await opening(jablonec),'08:00–20:00');
+      assert.match(await jablonec.locator('.stat').filter({hasText:'Volné dráhy zítra'}).textContent(),/\? \/ 8/);
+      await mobile.close();
+    }
+    if (!remote) {
+      const midnight = await browser.newPage({timezoneId:'America/New_York'});
+      const initial = new Date('2026-12-10T22:59:00Z');
+      await midnight.clock.install({time:new Date(initial.getTime() - 10000)});
+      await midnight.clock.pauseAt(initial);
+      const schedule = free => [{from:'08:00',to:'20:00',free}];
+      const nearby = config.filter(pool => ['jablonec','jicin'].includes(pool.id))
+        .map(pool => ({...pool, lane_availability:{days:pool.id === 'jicin'
+          ? {'2026-12-11':schedule(1), '2026-12-12':schedule(2)}
+          : {'2026-12-11':schedule(3)}}}));
+      const payload = {...fixture, generated_at:'2026-12-09T23:00:00Z', pools:nearby,
+        lane_feed_gaps:{jablonec:['2026-12-12']}};
+      await midnight.route('**/data/pools.json*',route=>route.fulfill({json:payload}));
+      await midnight.goto(base);
+      await midnight.getByRole('heading',{name:'Aqua centrum'}).waitFor();
+      const visit = midnight.getByRole('textbox',{name:'Čas návštěvy'});
+      await visit.fill('1600');
+      await visit.press('Enter');
+      await midnight.getByRole('tab',{name:'Zítra',exact:true}).click();
+      const laneValue = city => midnight.locator('.card').filter({hasText:city})
+        .locator('.stat').filter({hasText:/dráhy.*v 16:00/i}).locator('.value').textContent();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+      assert.equal(await laneValue('Jablonec nad Nisou'),'3 / 8');
+      await midnight.clock.runFor(60000);
+      assert.equal(await laneValue('Jičín'),'2 / 2');
+      assert.equal(await laneValue('Jablonec nad Nisou'),'? / 8');
+      await midnight.getByText('Rozpis drah pro tento den není dostupný.').waitFor();
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+
+      // At exactly 30 hours the known count remains available; beyond it the
+      // next render hides even date-matching lane data from the old snapshot.
+      await midnight.clock.setFixedTime(new Date('2026-12-11T05:00:00Z'));
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'1 / 2');
+      await midnight.clock.setFixedTime(new Date('2026-12-11T05:00:01Z'));
+      await midnight.getByRole('tab',{name:'Dnes',exact:true}).click();
+      assert.equal(await laneValue('Jičín'),'? / 2');
+      await midnight.getByRole('status').getByText(/data jsou 30 h stará/).waitFor();
+      await midnight.close();
     }
     assert.deepEqual(errors,[]);
     console.log('Rendered links pass in both tabs' + (remote ? '; deployed data are fresh' : ' and optional-link fixtures'));
