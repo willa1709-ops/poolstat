@@ -7,7 +7,8 @@ jsou v `config/pools.json`; publikovaný snímek je `data/pools.json`.
 
 Stávající workflow `.github/workflows/pages.yml` běží každý den v **06:00
 Europe/Prague**, tedy včetně přechodu mezi letním a zimním časem. GitHub může
-plánovaný běh při vytížení zpozdit. Stejný postup spouští push na `main`;
+plánovaný běh zpozdit nebo vynechat. V historii Actions porovnávejte
+plán s časem vytvoření běhu a časem poslední publikace. Stejný postup spouští push na `main`;
 jednorázově jej lze spustit také přes Actions → Pool status update → Run workflow.
 
 1. Spustí Python a browserové regresní testy.
@@ -30,9 +31,10 @@ data i nasazený web zůstanou zachované. Generátor navíc zapisuje až po val
 a soubor nahrazuje atomicky. Případné problémy sledujte v Actions.
 
 Výšinka v Turnově poskytuje veřejný Google kalendář programu, ale ne obsazenost
-jednotlivých drah. Proto nemá `lane_feed_url`; nepřítomnost živého rozpisu drah
-u tohoto bazénu není chyba aktualizace. Stávající údaj `free_lanes_when_open`
-je hodnota z konfigurace, nikoli výsledek načtení obsazenosti z kalendáře.
+jednotlivých drah. Při otevření bazénu se proto zobrazuje neznámý počet
+volných drah.
+Při neúspěšném opětovném načtení stránka uchová naposledy načtený snímek
+a označí výpadek. Z údajů starších než 30 hodin nezobrazuje počty volných drah.
 
 ## Mimořádný provoz
 
@@ -48,8 +50,12 @@ Když se žádná výjimka nerozpozná, zobrazí se běžný rozvrh.
 Na Štěpánce platí pro 25m bazén kvůli závodům 12. 12. 2026 zavřeno a
 13. 12. 2026 otevřeno od 15:00 podle [oznámení provozovatele](https://stepanka.bazenmb.cz/zavody-12-13-12-2026/).
 
-Pro Jičín jsou zadaná data od 23. 12. 2026 do 1. 1. 2027 podle
+Vánoční výjimky vycházejí z oznámení [Výšinky](https://www.sportturnov.cz/vanocni-oteviraci-doba-v-bazenu-vysinka/)
+(22. 12. až 3. 1.) a [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
+(23. 12. až 1. 1., sloupec Bazén). Pro Jičín jsou zadaná data
+od 22. 12. 2026 do 1. 1. 2027 podle
 [prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/uploads/dokumenty/sport-plus/sport_plus.pdf#page=2).
+Kondiční plavání v Jičíně končí 18. 12. a vrací se 5. 1.
 
 ## Místní ověření
 

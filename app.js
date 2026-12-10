@@ -1,6 +1,7 @@
 const grid = document.querySelector('#grid');
 const summary = document.querySelector('#summary');
 const updated = document.querySelector('#updated');
+const dataStatus = document.querySelector('#data-status');
 const reload = document.querySelector('#reload');
 const pageTitle = document.querySelector('#page-title');
 const tabToday = document.querySelector('#tab-today');
@@ -29,7 +30,15 @@ function saveTime(value) {
   if (currentData) renderData(currentData);
 }
 visitTime.addEventListener('input', () => visitTime.setCustomValidity(''));
-visitTime.addEventListener('change', () => {
+visitTime.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    applyVisitTime();
+  }
+});
+visitTime.addEventListener('change', applyVisitTime);
+
+function applyVisitTime() {
   const raw = visitTime.value.trim();
   const digits = /^(\d{1,2}):(\d{2})$/.exec(raw) || /^(\d{2})(\d{2})$/.exec(raw);
   const normalized = digits ? digits[1].padStart(2, '0') + ':' + digits[2] : '';
@@ -41,9 +50,10 @@ visitTime.addEventListener('change', () => {
     visitTime.setCustomValidity('Zadejte čas 00:00 až 23:59, například 14:30.');
     visitTime.reportValidity();
   }
-});
+}
 timeNow.addEventListener('click', () => { visitTime.setCustomValidity(''); saveTime(null); });
 let currentData = null;
+let refreshFailed = false;
 let currentView = 'today';
 
 const preferredOrder = new Map([
@@ -226,10 +236,10 @@ function liveFreeLanes(p, clock) {
   return null;
 }
 
-function lanes(p, live, clock) {
+function lanes(p, live, clock, stale) {
   if (live.uncertain) return '?';
   if (p.status === 'reconstruction' || !live.open) return '0';
-  if (Number.isInteger(p.free_lanes_when_open)) return String(p.free_lanes_when_open);
+  if (stale) return '?';
   const current = liveFreeLanes(p, clock);
   return current === null ? '?' : String(current);
 }
@@ -277,7 +287,7 @@ function detailsNote(text) {
   return details;
 }
 
-function card(p, clock, view) {
+function card(p, clock, view, stale) {
   const isTomorrow = view === 'tomorrow';
   const targetClock = visitClock(clock, view);
   const targetLive = liveState(p, targetClock);
@@ -303,13 +313,13 @@ function card(p, clock, view) {
   stats.append(stat(uncertain ? 'Běžný rozvrh – nepotvrzený' : isTomorrow ? 'Zítra veřejnost' : 'Dnes veřejnost', opening, { primary: true }));
 
   if (!isTomorrow) {
-    const free = lanes(p, live, clock);
+    const free = lanes(p, live, clock, stale);
     const laneLabel = p.total_lanes ? `${free} / ${p.total_lanes}` : free;
     stats.append(stat('Volné dráhy teď', laneLabel, { unknown: free === '?' }));
   }
 
   if (isTomorrow || selectedTime !== null) {
-    const free = lanes(p, targetLive, targetClock);
+    const free = lanes(p, targetLive, targetClock, stale);
     stats.append(stat(`Volné dráhy ${isTomorrow ? 'zítra ' : ''}v ${clockText(targetClock)}`,
       p.total_lanes ? `${free} / ${p.total_lanes}` : free, { unknown: free === '?' }));
   }
@@ -320,7 +330,7 @@ function card(p, clock, view) {
   const warning = hoursWarning(p, isTomorrow ? targetClock : clock);
   if (warning) article.append(node('div', 'warning', warning));
   if (p.source_fetch_ok === false) {
-    article.append(node('div', 'warning', 'Noční kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
+    article.append(node('div', 'warning', 'Kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
   }
   if (p.notes) article.append(detailsNote(p.notes));
 
@@ -344,6 +354,7 @@ function pill(text) {
 }
 
 function staleHours(generatedAt) {
+  if (typeof generatedAt !== 'string') return null;
   const d = new Date(generatedAt);
   if (Number.isNaN(d.getTime())) return null;
   return (Date.now() - d.getTime()) / 3600000;
@@ -360,15 +371,15 @@ function setActiveTab(view) {
 
 function renderData(data) {
   if (!data || !Array.isArray(data.pools)) throw new Error('Neplatný formát dat');
-  currentData = data;
-
   const clock = pragueNow(data.timezone || 'Europe/Prague');
   const pools = sortedPools(data.pools);
   const isTomorrow = currentView === 'tomorrow';
   if (document.activeElement !== visitTime) visitTime.value = selectedTime || clockText(clock);
   timeNow.setAttribute('aria-pressed', String(selectedTime === null));
   setActiveTab(currentView);
-  grid.replaceChildren(...pools.map(p => card(p, clock, currentView)));
+  const age = staleHours(data.generated_at);
+  const stale = age === null || age > 30;
+  grid.replaceChildren(...pools.map(p => card(p, clock, currentView, stale)));
 
   const reconstruction = pools.filter(p => p.status === 'reconstruction').length;
 
@@ -389,24 +400,24 @@ function renderData(data) {
     );
   }
 
-  const age = staleHours(data.generated_at);
-  if (age !== null && age > 30) {
-    summary.append(pill(`pozor: data jsou ${Math.floor(age)} h stará`));
+  const warnings = [];
+  if (refreshFailed) warnings.push('Načtení selhalo. Zobrazují se naposledy načtená data.');
+  if (age !== null && stale) warnings.push(`Pozor, data jsou ${Math.floor(age)} h stará.`);
+  const warningText = warnings.join(' ');
+  if (dataStatus.textContent !== warningText) {
+    dataStatus.replaceChildren(...(warningText ? [node('div', 'warning', warningText)] : []));
   }
-
   const d = new Date(data.generated_at);
-  updated.textContent = Number.isNaN(d.getTime())
+  updated.textContent = age === null
     ? 'Čas aktualizace není známý'
-    : isTomorrow
-      ? `Rozvrhy z noční kontroly: ${d.toLocaleString('cs-CZ')} · zítřek podle výjimek a týdenního rozvrhu`
-      : `Rozvrhy z noční kontroly: ${d.toLocaleString('cs-CZ')} · stav otevřeno/zavřeno počítán právě teď`;
+    : `Poslední aktualizace: ${d.toLocaleString('cs-CZ', {timeZone: 'Europe/Prague'})} (pražský čas)`;
 }
 
 async function load() {
   grid.setAttribute('aria-busy', 'true');
   reload.disabled = true;
   reload.textContent = 'Načítám…';
-  grid.replaceChildren(node('article', 'card', 'Načítám…'));
+  if (!currentData) grid.replaceChildren(node('article', 'card', 'Načítám…'));
 
   try {
     const dataUrl = new URL('./data/pools.json', document.baseURI);
@@ -418,12 +429,19 @@ async function load() {
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
+    refreshFailed = false;
     renderData(data);
+    currentData = data;
   } catch (e) {
-    const errorCard = node('article', 'card');
-    errorCard.append(node('b', '', 'Data se nepodařilo načíst.'));
-    errorCard.append(node('p', 'note', e instanceof Error ? e.message : 'Neznámá chyba'));
-    grid.replaceChildren(errorCard);
+    refreshFailed = true;
+    if (currentData) {
+      renderData(currentData);
+    } else {
+      const errorCard = node('article', 'card');
+      errorCard.append(node('b', '', 'Data se nepodařilo načíst.'));
+      errorCard.append(node('p', 'note', e instanceof Error ? e.message : 'Neznámá chyba'));
+      grid.replaceChildren(errorCard);
+    }
   } finally {
     grid.setAttribute('aria-busy', 'false');
     reload.disabled = false;
