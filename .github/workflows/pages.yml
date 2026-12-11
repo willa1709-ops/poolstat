@@ -131,10 +131,12 @@ jobs:
           path: _site
 
   deploy:
-    # GITHUB_TOKEN commits do not trigger another push workflow. Deploy the
-    # validated/committed snapshot in this same run instead.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Deploy in the same run as the data commit. On a main push or dispatch,
+    # scheduled-refresh is skipped, so check the direct build result explicitly.
     needs: build
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
       pages: write
