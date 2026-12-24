@@ -91,7 +91,7 @@ function expected(p) {
       }
     }
     if (!remote) {
-      const uncertain = {...config[0], name:'Uncertain hours', hours_uncertain:true, date:new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague'}).format(new Date()), warning:'Ověřte hodiny'};
+      const uncertain = {id:'uncertain', name:'Uncertain hours', total_lanes:4, source_url:'https://example.org/', hours_uncertain:true, date:new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague'}).format(new Date()), warning:'Ověřte hodiny'};
       await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,pools:[uncertain]}}));
       await page.getByRole('tab',{name:'Dnes',exact:true}).click();
       await page.getByRole('button',{name:'Načíst znovu'}).click();
