@@ -1,0 +1,25 @@
+name: Check published daily data
+on:
+  schedule:
+    - cron: "47 9,13,19 * * *"
+      timezone: Europe/Prague
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/watchdog.yml', 'scripts/watchdog.cjs']
+permissions:
+  contents: read
+  issues: write
+concurrency: poolstat-watchdog
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            await require('./scripts/watchdog.cjs').monitor(github, context)

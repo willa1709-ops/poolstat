@@ -40,9 +40,9 @@ def combine(public, closures):
     return [[a.strftime("%H:%M"), b.strftime("%H:%M")] for a, b in merged]
 
 
-def programme(calendars, today):
+def programme(calendars, today, horizon=2):
     first = local(today)
-    days = [first, first + timedelta(days=1)]
+    days = [first + timedelta(days=i) for i in range(horizon)]
     public, closures = [], []
     active = False
     for name, calendar in calendars.items():
@@ -90,7 +90,7 @@ def read(embed, today, fetch):
                 calendars[name] = calendar
         if set(calendars) != POOL_CALENDARS:
             raise ValueError("Missing pool calendar")
-        return programme(calendars, today)
+        return programme(calendars, today, horizon=7)
     except Exception as exc:
         logging.warning("Výšinka calendar unavailable: %s", exc)
         return {}

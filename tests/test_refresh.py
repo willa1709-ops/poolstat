@@ -99,7 +99,7 @@ class RefreshTests(unittest.TestCase):
         with patch.object(update_data, 'fetch_html', side_effect=fetch):
             payload = self.generate()
         pools = {p['id']: p for p in payload['pools']}
-        self.assertEqual(pools['turnov-vysinka']['hours_exceptions'], {
+        self.assertEqual({d: pools['turnov-vysinka']['hours_exceptions'][d] for d in (today, tomorrow)}, {
             today: {'kind': 'hours', 'intervals': [['10:00', '21:00']]},
             tomorrow: {'kind': 'hours', 'intervals': []},
         })
@@ -305,3 +305,25 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(json.loads(self.output.read_text())['source_alert_count'], 1)
         self.assertEqual(alerts[0]['pool'], 'praha-hloubetin')
         self.assertEqual(alerts[0]['url'], update_data.hloubetin.PAGE)
+
+    def test_hourly_refresh_reuses_hours_pdf_and_future_forecast(self):
+        before = self.generate()
+        old = {p['id']: p for p in before['pools']}
+        old['jablonec']['lane_availability']['days']['2026-12-14'] = old['jablonec']['lane_availability']['days']['2026-12-10']
+        before['daily_at'] = (self.now - timedelta(hours=1)).isoformat()
+        old['praha-hloubetin']['lane_availability']['fetched_at'] = before['daily_at']
+        self.notices.reset_mock()
+        self.calendar.reset_mock()
+        self.feed.reset_mock()
+        with patch.object(update_data, 'isport_feed', return_value=None):
+            update_data.main(self.output, previous=before, lanes_only=True, allow_missing_lanes=True)
+        after = json.loads(self.output.read_text())
+        self.notices.assert_not_called()
+        self.calendar.assert_not_called()
+        self.feed.assert_not_called()
+        self.assertEqual(after['daily_at'], before['daily_at'])
+        self.assertNotEqual(after['daily_at'], after['generated_at'])
+        pools = {p['id']: p for p in after['pools']}
+        self.assertEqual(pools['praha-hloubetin']['lane_availability'], old['praha-hloubetin']['lane_availability'])
+        self.assertEqual(list(pools['jablonec']['lane_availability']['days']), ['2026-12-14'])
+        self.assertIn('jablonec', after['lane_feed_gaps'])

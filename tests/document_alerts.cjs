@@ -32,3 +32,13 @@ test('assign, deduplicate, update and resolve only our own alerts', async () => 
   assert.equal(calls[2].issue_number, 12)
   assert.equal(calls[2].state, 'closed')
 })
+
+test('hourly snapshot cannot hide a missed daily update in Prague', () => {
+  const {check} = require('../scripts/watchdog.cjs')
+  const now = Date.parse('2027-01-01T09:30:00Z')
+  const data = {generated_at: '2027-01-01T09:00:00Z', pools:[{date:'2027-01-01'}]}
+  assert.equal(check(data, now), null)
+  assert.ok(check({...data, daily_at:'2026-12-31T22:59:00Z'}, now))
+  assert.equal(check({...data, daily_at:'2026-12-31T23:01:00Z'}, now), null)
+  assert.ok(check({...data, pools:[]}, now))
+})

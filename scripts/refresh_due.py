@@ -17,10 +17,10 @@ def can_skip_refresh(tracked, published, now):
     if tracked.get('source_alert_count'):
         return False
     for pool in tracked.get('pools', []):
-        if pool.get('id') == 'turnov-vysinka' and len(pool.get('calendar_hours', {})) != 2:
+        if pool.get('id') == 'turnov-vysinka' and len(pool.get('calendar_hours', {})) < 7:
             return False
     try:
-        generated = datetime.fromisoformat(tracked['generated_at'])
+        generated = datetime.fromisoformat(tracked.get('daily_at', tracked['generated_at']))
     except (KeyError, TypeError, ValueError):
         return False
     return (generated.tzinfo is not None
@@ -39,5 +39,12 @@ def scheduled_refresh_due(path, *, now):
 
 
 if __name__ == '__main__':
-    due = scheduled_refresh_due(Path(sys.argv[1]), now=datetime.now(PRAGUE))
+    path = Path(sys.argv[1])
+    now = datetime.now(PRAGUE)
+    if '--hourly' in sys.argv:
+        # Never pass off yesterday's opening hours as a fresh daily snapshot.
+        data = json.loads(path.read_text())
+        due = datetime.fromisoformat(data.get('daily_at', data['generated_at'])).astimezone(PRAGUE).date() == now.date()
+    else:
+        due = scheduled_refresh_due(path, now=now)
     print('true' if due else 'false')

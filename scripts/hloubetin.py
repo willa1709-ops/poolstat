@@ -120,4 +120,4 @@ def feed(html, fetched_at, headers):
     today = datetime.fromisoformat(fetched_at).astimezone(ZoneInfo("Europe/Prague")).date()
     return {"source": "bazenhloubetin.eu", "source_url": PAGE, "pdf_url": url,
             "pdf_sha256": sha256(raw).hexdigest(), "fetched_at": fetched_at,
-            "days": {d.isoformat(): week[d.weekday()] for d in (today, today + timedelta(days=1))}}
+            "days": {d.isoformat(): week[d.weekday()] for d in (today + timedelta(days=i) for i in range(7))}}

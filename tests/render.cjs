@@ -67,6 +67,10 @@ function expected(p) {
     }
     await page.locator('#grid .card').nth(config.length-1).waitFor();
     assert.equal(await page.locator('#grid .card').count(), config.length);
+    assert.equal(await page.getByRole('tab').count(), 7);
+    await page.getByRole('tab').last().click();
+    assert.equal(await page.getByRole('tab').last().getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('.trust').count(), config.filter(p=>p.status !== 'reconstruction').length);
     for (const tab of ['Dnes','Zítra']) {
       await page.getByRole('tab',{name:tab,exact:true}).click();
       for (const p of config) {
@@ -147,6 +151,7 @@ function expected(p) {
       // The selected time and both tabs must agree even if the lane source lists
       // availability on a day when the operator says the pool is closed.
       const jicin = {...config.find(p=>p.id === 'jicin'), date_hours:undefined,
+        lane_history: {'2026-12-04':{'14':2},'2026-12-11':{'14':1},'2026-12-18':{'14':2}},
         hours_exceptions:{
           '2026-12-23':{kind:'hours',intervals:[['10:00','21:00']]},
           '2026-12-24':{kind:'hours',intervals:[]},
@@ -159,7 +164,7 @@ function expected(p) {
       await page.unrouteAll({behavior:'wait'});
       let generatedAt;
       await page.route('**/data/pools.json*',route=>route.fulfill({json:{
-        ...fixture,generated_at:generatedAt,pools:[{...jicin,lane_availability,date:'2026-12-24',
+        ...fixture,daily_at:generatedAt,generated_at:generatedAt,pools:[{...jicin,lane_availability,date:'2026-12-24',
           public_hours_today:'—',hours_uncertain:false}]
       }}));
       const poolCard = page.locator('#grid .card').filter({hasText:'Jičín'});
@@ -187,6 +192,7 @@ function expected(p) {
       lane_availability.days['2026-12-25'] = [{from:'06:00',to:'21:00',unbooked:1}];
       await viewAt('2026-12-24T15:00:00Z','Zítra');
       assert.equal(await available('Dráhy bez rezervace zítra'),'1 / 2');
+      assert.match(await poolCard.locator('.history').textContent(), /14:00–15:00 · 1,7 \/ 2 bez rezervace/);
       await viewAt('2026-12-24T11:00:00Z','Zítra');
       assert.equal(await available('Volné dráhy zítra'),'0 / 2');
       delete lane_availability.source;
@@ -213,7 +219,7 @@ function expected(p) {
       const lanes = () => card.locator('.stat').filter({hasText:/Volné dráhy zítra/}).locator('.value').textContent();
       let data, generatedAt;
       await page.unrouteAll({behavior:'wait'});
-      await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,generated_at:generatedAt,pools:[data]}}));
+      await page.route('**/data/pools.json*',route=>route.fulfill({json:{...fixture,daily_at:generatedAt,generated_at:generatedAt,pools:[data]}}));
       async function tomorrowAt(time) {
         generatedAt = time;
         await page.clock.setFixedTime(new Date(time));
@@ -273,7 +279,7 @@ function expected(p) {
       let generatedAt = '2026-12-30T23:00:00Z';
       await mobile.route('**/data/pools.json*',route => fail
         ? route.fulfill({status:503})
-        : route.fulfill({json:{...fixture,generated_at:generatedAt,pools}}));
+        : route.fulfill({json:{...fixture,daily_at:generatedAt,generated_at:generatedAt,pools}}));
       const reload = mobile.getByRole('button',{name:'Načíst znovu'});
       const jablonec = mobile.locator('.card').filter({hasText:'Jablonec nad Nisou'});
       const turnov = mobile.locator('.card').filter({hasText:'Výšinka'});
@@ -357,7 +363,7 @@ function expected(p) {
         .map(pool => ({...pool, lane_availability:{days:pool.id === 'jicin'
           ? {'2026-12-11':schedule(1), '2026-12-12':schedule(2)}
           : {'2026-12-11':schedule(3)}}}));
-      const payload = {...fixture, generated_at:'2026-12-09T23:00:00Z', pools:nearby,
+      const payload = {...fixture, daily_at:undefined, generated_at:'2026-12-09T23:00:00Z', pools:nearby,
         lane_feed_gaps:{jablonec:['2026-12-12']}};
       await midnight.route('**/data/pools.json*',route=>route.fulfill({json:payload}));
       await midnight.goto(base);

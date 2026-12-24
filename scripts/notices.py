@@ -335,7 +335,7 @@ def document_problem(kind, text, rows, days):
 
 
 def collect(pool, pages, today, fetch, headers, report=None):
-    days = (today, today + timedelta(days=1))
+    days = [today + timedelta(days=i) for i in range(7)]
     kind = pool['id']
     found = {}
 

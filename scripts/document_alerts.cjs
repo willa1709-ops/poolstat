@@ -1,15 +1,16 @@
 // Only manage issues created by this workflow's bot. Never evaluate scraped URLs as Markdown.
-module.exports = async function sync(github, context, alerts, complete) {
+module.exports = async function sync(github, context, alerts, complete, scope = 'document') {
   const {owner, repo} = context.repo
   const issues = github.rest.issues
   const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
-  const prefix = '[Poolstat] Nelze načíst '
+  const prefix = scope === 'refresh' ? '[Poolstat] Výpadek – ' : '[Poolstat] '
+  const marker = `<!-- poolstat-${scope} -->`
   const open = await github.paginate(issues.listForRepo, {owner, repo, state: 'open', per_page: 100})
   const pending = new Map(open.filter(i => !i.pull_request && i.user.login === 'github-actions[bot]' &&
-    i.title.startsWith(prefix) && i.body?.startsWith('<!-- poolstat-document -->')).map(i => [i.title, i]))
+    i.title.startsWith(prefix) && i.body?.startsWith(marker)).map(i => [i.title, i]))
   const groups = new Map()
   for (const {document, name, url, reason} of alerts) {
-    const title = prefix + document + ' – ' + name
+    const title = prefix + (scope === 'document' && document !== 'Neobvyklé hodiny' ? 'Nelze načíst ' : '') + document + ' – ' + name
     const safe = new URL(url)
     safe.hash = safe.search = ''
     const source = safe.href.replace(/@/g, '%40').replace(/`/g, '%60')
@@ -17,7 +18,7 @@ module.exports = async function sync(github, context, alerts, complete) {
     groups.get(title).add(`- ${reason} <${source}>`)
   }
   for (const [title, lines] of groups) {
-    const detail = '<!-- poolstat-document -->\n' + [...lines].sort().join('\n') + '\n\n'
+    const detail = marker + '\n' + [...lines].sort().join('\n') + '\n\n'
     const body = detail + `Zkontrolujte formát a dostupnost zdroje. [Běh aktualizace](${run})`
     const previous = pending.get(title)
     if (!previous) {

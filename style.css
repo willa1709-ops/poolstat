@@ -354,3 +354,17 @@ footer {
 .time-fields .button { width:auto; flex:0 0 auto; white-space:nowrap; }
 
 .time-fields input { width:7ch; font-variant-numeric:tabular-nums; }
+
+.tabs { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); max-width:790px; }
+.tab { min-width:0; padding:8px 0; font-size:15px; }
+.tab small { display:block; font-size:12px; font-weight:550; margin-top:3px; }
+.trust { margin-top:12px; font-size:13px; font-weight:650; color:var(--muted); }
+.trust::before { content:""; display:inline-block; width:7px; height:7px; margin:0 7px 1px 0; background:currentColor; border-radius:50%; }
+.trust.verified { color:var(--ok); }
+.trust.check { color:var(--warn); }
+.history { margin-top:12px; font-size:13px; padding:12px; background:var(--soft); border-radius:10px; }
+@media (max-width:480px) {
+  .tabs { gap:1px; padding:3px; }
+  .tab { font-size:13px; }
+  .tab small { font-size:11px; }
+}

@@ -38,7 +38,7 @@ class JicinTests(unittest.TestCase):
     @patch.object(data.requests, 'post')
     def test_today_failure_preserves_tomorrow(self, post):
         response = post.return_value
-        post.side_effect = [data.requests.Timeout(), response]
+        post.side_effect = [data.requests.Timeout(), response] + [data.requests.Timeout()] * 5
         response.__enter__.return_value.iter_content.return_value = [grid(PHONE * 4, PHONE * 4).encode()]
         feed = data.parse_lane_feed(data.JICIN, 2, '2026-12-24T05:17:00+01:00')
         self.assertEqual(feed['source_url'], data.JICIN)

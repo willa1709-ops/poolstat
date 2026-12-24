@@ -106,6 +106,11 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
         raise ValueError('Snapshot does not cover the current Prague date')
     today = current_day.isoformat()
     tomorrow = (current_day + timedelta(days=1)).isoformat()
+    horizon = {(current_day + timedelta(days=i)).isoformat() for i in range(7)}
+    daily_at = payload.get('daily_at', payload['generated_at'])
+    daily = datetime.fromisoformat(daily_at)
+    if not daily.tzinfo or daily.astimezone(prague).date() != current_day or daily > generated:
+        raise ValueError('Missing current daily refresh')
     expected = {p['id']: p for p in config}
     gaps = {}
     for pool in payload['pools']:
@@ -119,13 +124,13 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
         if pool.get('source_fetch_ok') is not True:
             raise ValueError(f"{pool['id']}: official source could not be fetched")
         for day, notice in pool.get('official_notices', {}).items():
-            if day not in (today, tomorrow):
+            if day not in horizon:
                 raise ValueError('Unexpected notice date')
             if notice.get('kind') == 'hours':
                 validate_date_hours(pool['id'], {day: notice['intervals']})
                 validate_url(notice['source_url'])
         exceptions = pool.get('hours_exceptions', {})
-        if not isinstance(exceptions, dict) or set(exceptions) - {today, tomorrow}:
+        if not isinstance(exceptions, dict) or set(exceptions) - horizon:
             raise ValueError(f"{pool['id']}: invalid hours exception dates")
         for day, exception in exceptions.items():
             if isinstance(exception, dict) and exception.get('kind') == 'hours':
@@ -136,7 +141,7 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
         if pool['id'] == 'turnov-vysinka':
             hours = pool.get('calendar_hours', {})
             validate_date_hours(pool['id'], hours)
-            if set(hours) - {today, tomorrow}:
+            if set(hours) - horizon:
                 raise ValueError('Unexpected calendar date for Výšinka')
         # Výšinka has a public programme calendar, not a per-lane data feed.
         if not original.get('lane_feed_url'):
@@ -155,7 +160,8 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
             continue
         if not isinstance(days, dict):
             raise ValueError(f"{pool['id']}: invalid lane feed days")
-        if lanes.get('fetched_at') != payload['generated_at'] or lanes.get('source_url') != original['lane_feed_url']:
+        stamp = daily_at if pool['id'] == 'praha-hloubetin' else payload['generated_at']
+        if lanes.get('fetched_at') != stamp or lanes.get('source_url') != original['lane_feed_url']:
             raise ValueError(f"{pool['id']}: lane feed provenance differs from configuration")
         for day, slots in days.items():
             if not isinstance(slots, list):

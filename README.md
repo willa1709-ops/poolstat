@@ -6,9 +6,9 @@ jsou v `config/pools.json`; publikovaný snímek je `data/pools.json`.
 ## Denní aktualizace a nasazení
 
 Workflow `.github/workflows/pages.yml` má hlavní plán v **05:17** a záložní
-plán v **08:17** v pásmu **Europe/Prague**. Oba plánované běhy, push na
+plán v **08:17** v pásmu **Europe/Prague**. Plánované běhy, push na
 `main` a ruční aktualizace na `main` sdílejí zámek od načtení po nasazení.
-Plánovaný běh přeskočí práci, pokud je poslední commit denní datová
+Záložní běh přeskočí práci, pokud je poslední commit denní datová
 aktualizace a GitHub Pages už poskytují shodný úplný snímek z dnešního
 pražského data. Chybějící údaje o drahách, jiný snímek na Pages nebo
 nedostupnost Pages vedou k dalšímu pokusu. GitHub může zpozdit oba plány.
@@ -53,18 +53,55 @@ drah pro veřejnost, počet plavců ve vodě se nesleduje.
 Při neúspěšném opětovném načtení stránka uchová naposledy načtený snímek
 a označí výpadek. Z údajů starších než 30 hodin nezobrazuje počty volných drah.
 
+## Výhled a hodinové aktualizace
+
+V 06:37 až 21:37 pražského času se každou hodinu obnoví dynamické rezervace.
+iSport aktualizuje dnešek a zítřek, zbývající dny se přebírají z ranního výhledu.
+Štěpánka a Sokolovna využijí dny, které aktuálně nabízí tabulka provozovatele.
+V režimu `--lanes-only` zůstanou v platnosti kalendáře, PDF a provozní doby
+z úplné aktualizace. Její datum `daily_at` musí být dnešní. Čas posledního
+sestavení je v `generated_at`. Otevřená stránka kontroluje nová data po 15 minutách.
+
+Karta rozlišuje potvrzení konkrétního dne, běžný rozvrh a neověřené údaje.
+Otazník označuje neznámou dostupnost. U čtyř dynamických rozpisů ukládá
+`lane_history` nejvýše jeden počet drah za hodinu při otevřeném bazénu, za 56 dní.
+V Podrobnostech jsou jednotlivá měření a až tři hodiny s nejvyšším průměrem
+pro vybraný den týdne. Každá potřebuje tři různé dny s údaji. Jičín porovnává
+dráhy bez rezervace. Skutečná návštěvnost se neměří.
+
+## Kontrola zveřejněných dat
+
+Samostatný workflow `watchdog.yml` v 09:47, 13:47 a 19:47 ověřuje veřejná data.
+Při výpadku, zastaralém denním snímku nebo stáří rozpisu přes tři hodiny založí
+Issue pro vlastníka. Po obnovení ho při další kontrole uzavře. Při celkovém
+výpadku GitHub Actions se nespustí ani tato kontrola.
+
+Úplná aktualizace označí k ověření datované hodiny mimo 05:00–23:00, součet pod
+30 minut či nad 17 hodin, změnu mezi zavřeno a otevřeno nebo posun začátku či
+konce alespoň o čtyři hodiny proti předchozím údajům stejného data.
+Výjimky mohou být oprávněné. Kontrola oznámí podezření bez přepsání hodnot.
+
+## Instalace a provoz bez připojení
+
+V Chrome na Androidu zvolte Instalovat aplikaci nebo Přidat na plochu,
+v Safari na iPhonu Sdílet → Přidat na plochu. Po prvním úspěšném načtení
+online uloží prohlížeč stránky i poslední snímek. Uloženou kopii označuje
+hlášení Offline. Vymazáním dat webu se kopie odstraní.
+Ikony pro Pages vytváří `python scripts/icons.py _site`. Test
+`node tests/offline.cjs` používá připravenou složku `_site` nebo `SITE_URL`.
+
 ## Mimořádný provoz
 
 Ověřené výjimky pro konkrétní datum patří do `date_hours` v konfiguraci
 bazénu. Klíčem je datum v Europe/Prague ve formátu `YYYY-MM-DD`, hodnotou
-seznam intervalů nebo `[]` pro zavřeno. Výjimka platí v kartách Dnes i Zítra
+seznam intervalů nebo `[]` pro zavřeno. Výjimka platí ve všech sedmi záložkách
 a při výpočtu dostupnosti drah. Jinak aktualizace zkouší rozpoznat datovaná
-oznámení na oficiálních stránkách pro dnešek i zítřek. Jednoznačné hodiny
+oznámení na oficiálních stránkách pro následujících sedm dní včetně dneška. Jednoznačné hodiny
 nebo celodenní uzavření mají přednost před týdenním rozvrhem. Rozpoznaná,
 ale nejednoznačná změna se zobrazí jako nepotvrzená a volné dráhy se neodhadují.
 Když se žádná výjimka nerozpozná, zobrazí se běžný rozvrh.
 
-Při každé aktualizaci se pro oba dny hledají také tyto podklady.
+Při úplné aktualizaci se pro všech sedm dní hledají také tyto podklady.
 
 - Jablonec – plakáty z aktualit bazénu, pouze sloupec Bazén.
 - Jičín – tabulka Aqua centra a přestávka kondičního plavání na druhé straně aktuálního
@@ -97,14 +134,14 @@ Vánoce 2026 se načítají bez ručních výjimek. Tři příklady ilustrují p
 Ostatní sváteční hodiny včetně [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
 se načítají z kalendářů a oznámení provozovatelů.
 
-Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport pro dnešek a zítřek.
+Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport na sedm dní.
 Počet drah bez zapsané rezervace nezaručuje dostupnost pro veřejnost.
 Rezervace probíhají telefonicky. Provozní doba má přednost před rozpisem rezervací.
 
 Jablonec načítá osm drah z [iSportu](https://sportjablonec.isportsystem.cz/?op=tab-id-20).
 Do počtu volných drah se započítávají pouze úseky označené „Vyhrazeno pro veřejnost“.
 
-Hloubětín při každé aktualizaci hledá PDF na [stránce provozovatele](https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/).
+Hloubětín při úplné aktualizaci hledá PDF na [stránce provozovatele](https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/).
 Z aktuální tabulky přečte dny, čtvrthodiny, čísla šesti drah a barvu polí
 označených „Veřejnost“. V datech se ukládá adresa PDF a jeho SHA-256 pro
 kontrolu původu. Nový odkaz i změna obsahu na stejné adrese se projeví
@@ -116,9 +153,9 @@ a dne v týdnu je provoz 6–14 přiřazen k 31. prosinci 2026.
 
 ## Upozornění na nečitelné dokumenty
 
-Při aktualizaci na `main` kontroluje úloha `document-alerts` rozpoznané plakáty,
+Při úplné aktualizaci na `main` kontroluje úloha `document-alerts` rozpoznané plakáty,
 PDF Sport Plus a týdenní PDF drah v Hloubětíně. Hlásí chyby stažení a čtení,
-nerozpoznaný rozpis a chybějící dnešní či zítřejší řádek uvnitř rozpoznaného
+nerozpoznaný rozpis a chybějící řádek sledovaného týdne uvnitř rozpoznaného
 období. Běžné vydání Sport Plus bez mimořádného rozpisu může být v pořádku.
 Samostatný plakát sauny v Jablonci se vynechá.
 

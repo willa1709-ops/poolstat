@@ -12,13 +12,15 @@ on:
   schedule:
     - cron: "17 5 * * *"
       timezone: "Europe/Prague"
+    - cron: "37 6-21 * * *"
+      timezone: "Europe/Prague"
     - cron: "17 8 * * *"
       timezone: "Europe/Prague"
 
 permissions:
   contents: read
 
-# Main push, both schedules and main dispatch share one lock through deployment.
+# Main push, all schedules and main dispatch share one lock through deployment.
 concurrency:
   group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
@@ -39,7 +41,9 @@ jobs:
         id: plan
         run: |
           due=true
-          if test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "data/pools.json"; then
+          if [[ "${{ github.event.schedule }}" == "37 6-21 * * *" ]]; then
+            due=$(python3 scripts/refresh_due.py data/pools.json --hourly)
+          elif test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "data/pools.json"; then
             due=$(python3 scripts/refresh_due.py data/pools.json)
           fi
           echo "due=$due" >> "$GITHUB_OUTPUT"
@@ -75,6 +79,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install notice readers
+        if: github.event.schedule != '37 6-21 * * *'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng poppler-utils
@@ -97,7 +102,12 @@ jobs:
 
       - name: Generate candidate pool data
         id: generate
-        run: python scripts/update_data.py --report-alerts --allow-missing-lanes --output .tmp/pools.candidate.json
+        env:
+          HOURLY: ${{ github.event.schedule == '37 6-21 * * *' }}
+        run: |
+          mode=--report-alerts
+          if [[ "$HOURLY" == true ]]; then mode=--lanes-only; fi
+          python scripts/update_data.py "$mode" --allow-missing-lanes --output .tmp/pools.candidate.json
 
       - name: Validate generated data
         run: |
@@ -125,8 +135,10 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site/data
-          cp index.html app.js style.css robots.txt _site/
+          cp index.html app.js style.css robots.txt sw.js manifest.webmanifest _site/
+          python scripts/icons.py _site
           cp data/pools.json _site/data/
+          node tests/offline.cjs
 
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -201,6 +213,7 @@ jobs:
           npm test
 
   external-links:
+    if: github.event.schedule != '37 6-21 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -14,10 +14,10 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
-    from . import hloubetin, notices, vysinka
+    from . import hloubetin, monitoring, notices, vysinka
     from .check_links import validate_config, validate_refresh
 else:
-    import hloubetin, notices, vysinka
+    import hloubetin, monitoring, notices, vysinka
     from check_links import validate_config, validate_refresh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -236,12 +236,13 @@ def isport_slots(html, day, count, sport):
     return slots
 
 
-def isport_feed(url, count, fetched_at):
+def isport_feed(url, count, fetched_at, horizon=7):
     sport = 44 if url == JICIN else 20
     endpoint = url.split("?")[0] + "ajax/ajax.schema.php"
     today = datetime.fromisoformat(fetched_at).astimezone(TZ).date()
     days = {}
-    for day in (today, today + timedelta(days=1)):
+    for offset in range(horizon):
+        day = today + timedelta(days=offset)
         try:
             # Public date selector used by the iSport timetable.
             with requests.post(endpoint,
@@ -368,19 +369,28 @@ def free_lanes_at(lane_availability, now: datetime):
     return None
 
 
-def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
+def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None, lanes_only=False, previous=None):
     output = output if output is not None else OUT
     pools = json.loads(CONFIG.read_text(encoding="utf-8"))
     validate_config(pools)
     now = datetime.now(TZ)
     fetched_at = now.isoformat(timespec="seconds")
     weekday = str(now.weekday())
+    horizon = [now + timedelta(days=i) for i in range(7)]
+    old = {p['id']: p for p in (previous or {}).get('pools', [])}
+    daily_at = fetched_at
+    if lanes_only:
+        daily_at = previous.get('daily_at', previous['generated_at'])
+        if datetime.fromisoformat(daily_at).astimezone(TZ).date() != now.date():
+            raise ValueError('Hourly job requires a daily snapshot for today')
     result = []
     if alerts is None:
         alerts = []
 
     for pool in pools:
         def report(document, url, reason):
+            if document in ("Plakát", "Sport Plus PDF"):
+                item["document_error"] = True
             alerts.append({"pool": pool["id"], "name": f'{pool["city"]} – {pool["name"]}',
                            "document": document, "url": url, "reason": reason})
 
@@ -407,42 +417,49 @@ def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
             continue
 
         intervals = pool.get("weekly_hours", {}).get(weekday, [])
-        check_urls = list(pool.get("check_urls") or [pool["source_url"]])
-        if pool.get("updates_url"):
-            check_urls.append(pool["updates_url"])
-        check_urls = list(dict.fromkeys(check_urls))
-        pages = [BeautifulSoup(fetch_html(url) or "", "html.parser") for url in check_urls]
-        fetched_texts = [page.get_text(" ", strip=True) for page in pages]
-        valid_texts = [text for text in fetched_texts if text]
-        text = " ".join(valid_texts) if valid_texts else None
-        item["source_fetch_ok"] = len(valid_texts) == len(check_urls)
-
+        prior = old.get(pool['id'], {})
         overrides = pool.get("date_hours", {})
-        detected = {}
-        # Reuse the official pages we already fetched. Check local calendar
-        # dates independently; the next public day is not an extra 24-hour feed.
-        for day in (now, now + timedelta(days=1)):
-            key = day.date().isoformat()
-            if key not in overrides and (exception := detect_exception(pool, text, day)):
-                detected[key] = exception
-        official = notices.collect(pool, pages, now.date(), fetch_html, UA, report)
-        item["official_notices"] = official
-        for key, entry in official.items():
-            if key not in overrides:
-                detected[key] = entry
-        if pool["id"] == "turnov-vysinka":
-            hours = vysinka.read(pool["lane_source_url"], now.date(), fetch_html)
-            item["calendar_hours"] = hours
-            for day in (now, now + timedelta(days=1)):
+        if lanes_only:
+            for field in ('source_fetch_ok', 'hours_exceptions', 'official_notices', 'calendar_hours', 'review_dates', 'document_error'):
+                if field in prior:
+                    item[field] = prior[field]
+            detected = item['hours_exceptions']
+        else:
+            check_urls = list(pool.get("check_urls") or [pool["source_url"]])
+            if pool.get("updates_url"):
+                check_urls.append(pool["updates_url"])
+            check_urls = list(dict.fromkeys(check_urls))
+            pages = [BeautifulSoup(fetch_html(url) or "", "html.parser") for url in check_urls]
+            fetched_texts = [page.get_text(" ", strip=True) for page in pages]
+            valid_texts = [text for text in fetched_texts if text]
+            text = " ".join(valid_texts) if valid_texts else None
+            item["source_fetch_ok"] = len(valid_texts) == len(check_urls)
+
+            detected = {}
+            # Check each local date against the same downloaded pages.
+            for day in horizon:
                 key = day.date().isoformat()
-                if key in overrides or key in detected:
-                    continue
-                if key in hours:
-                    detected[key] = {"kind": "hours", "intervals": hours[key]}
-                else:
-                    detected[key] = {"kind": "warning", "message":
-                                     "Časy pro veřejnost se nepodařilo ověřit v kalendáři Výšinky."}
-        item["hours_exceptions"] = detected
+                if key not in overrides and (exception := detect_exception(pool, text, day)):
+                    detected[key] = exception
+            official = notices.collect(pool, pages, now.date(), fetch_html, UA, report)
+            item["official_notices"] = official
+            for key, entry in official.items():
+                if key not in overrides:
+                    detected[key] = entry
+            if pool["id"] == "turnov-vysinka":
+                hours = vysinka.read(pool["lane_source_url"], now.date(), fetch_html)
+                item["calendar_hours"] = hours
+                for day in horizon:
+                    key = day.date().isoformat()
+                    if key in overrides or key in detected:
+                        continue
+                    if key in hours:
+                        detected[key] = {"kind": "hours", "intervals": hours[key]}
+                    else:
+                        detected[key] = {"kind": "warning", "message":
+                                         "Časy pro veřejnost se nepodařilo ověřit v kalendáři Výšinky."}
+            item["hours_exceptions"] = detected
+            monitoring.inspect_hours(item, prior, report)
         override = overrides.get(item["date"])
         exc = detected.get(item["date"])
         warning = None
@@ -456,7 +473,21 @@ def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
         item["hours_uncertain"] = bool(warning)
         lane_availability = None
         if pool.get("lane_feed_url"):
-            if pool.get("lane_feed_kind") == "mb_official_grid":
+            url = pool["lane_feed_url"]
+            if lanes_only and url == hloubetin.PAGE:
+                lane_availability = prior.get("lane_availability")
+            elif lanes_only and url in (JICIN, JABLONEC):
+                lane_availability = isport_feed(url, pool["total_lanes"], fetched_at, horizon=2)
+                # Keep the morning forecast even when both near dates are closed.
+                later = horizon[2].date().isoformat()
+                old_feed = prior.get("lane_availability") or {}
+                forecasts = {d: slots for d, slots in old_feed.get("days", {}).items() if d >= later}
+                if forecasts:
+                    if not lane_availability:
+                        lane_availability = {**old_feed, "days": {}, "fetched_at": fetched_at}
+                    lane_availability["days"].update(forecasts)
+                    lane_availability["forecast_at"] = daily_at
+            elif pool.get("lane_feed_kind") == "mb_official_grid":
                 lane_availability = parse_mb_official_lane_feed(
                     pool["lane_feed_url"],
                     pool.get("total_lanes"),
@@ -474,7 +505,7 @@ def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
 
         # A weekly plan does not establish lane counts on exceptional days.
         if lane_availability and lane_availability["source_url"] == hloubetin.PAGE:
-            for day in (now, now + timedelta(days=1)):
+            for day in horizon:
                 key = day.date().isoformat()
                 if key in overrides or key in detected:
                     lane_availability["days"].pop(key, None)
@@ -495,15 +526,19 @@ def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
             "warning": warning,
             "lane_availability": lane_availability,
         })
+        monitoring.record(item, prior, now)
         result.append(item)
 
     payload = {
         "generated_at": fetched_at,
+        "daily_at": daily_at,
         "timezone": "Europe/Prague",
         "pools": result,
         "notice": "Počty vycházejí z rozpisů a rezervací. Na Výšince má veřejnost ve svých hodinách celý bazén."
     }
-    if alerts:
+    if lanes_only and previous.get("source_alert_count"):
+        payload["source_alert_count"] = previous["source_alert_count"]
+    elif alerts:
         payload["source_alert_count"] = len(alerts)
     payload["lane_feed_gaps"] = validate_refresh(pools, payload, allow_missing_lanes=allow_missing_lanes)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -529,10 +564,12 @@ if __name__ == "__main__":
     parser.add_argument('--allow-missing-lanes', action='store_true',
                         help='Publish verified hours and lane schedules from the available sources')
     parser.add_argument('--report-alerts', action='store_true', help='Send document diagnostics to GitHub Actions')
+    parser.add_argument('--lanes-only', action='store_true', help='Reuse daily hours and PDF, refresh dynamic grids')
     args = parser.parse_args()
     alerts = []
     try:
-        main(args.output, allow_missing_lanes=args.allow_missing_lanes, alerts=alerts)
+        main(args.output, allow_missing_lanes=args.allow_missing_lanes, alerts=alerts,
+             lanes_only=args.lanes_only, previous=json.loads(OUT.read_text()) if OUT.exists() else {})
     finally:
         if args.report_alerts:
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
