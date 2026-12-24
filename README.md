@@ -114,6 +114,25 @@ počty se nezobrazí. Při mimořádné provozní době se běžný plán nepou�
 uvádí mezi 30. prosincem a 1. lednem čtvrtek „31. 01. 2026“. Podle pořadí
 a dne v týdnu je provoz 6–14 přiřazen k 31. prosinci 2026.
 
+## Upozornění na nečitelné dokumenty
+
+Při aktualizaci na `main` kontroluje úloha `document-alerts` rozpoznané plakáty,
+PDF Sport Plus a týdenní PDF drah v Hloubětíně. Hlásí chyby stažení a čtení,
+nerozpoznaný rozpis a chybějící dnešní či zítřejší řádek uvnitř rozpoznaného
+období. Běžné vydání Sport Plus bez mimořádného rozpisu může být v pořádku.
+Samostatný plakát sauny v Jablonci se vynechá.
+
+GitHub Actions založí pro bazén a typ dokumentu jeden úkol v
+[Issues](https://github.com/willa1709-ops/poolstat/issues) a přiřadí ho vlastníkovi
+repozitáře. Obsahuje důvod, zdroj a odkaz na běh. Změnu závady zapíše do stejného
+úkolu. Po úspěšné aktualizaci bez daného hlášení ho uzavře. Doručení e-mailu
+závisí na nastavení GitHub Notifications. Další zájemci mohou zapnout
+Watch → Custom → Issues. Kontrola nemá právo zapisovat do kódu a běží odděleně
+od nasazení. Při hlášení se v 08:17 zopakuje i jinak úplná ranní aktualizace.
+
+Změna, po které zdroj nadále poskytuje věrohodné, ale nesprávné hodnoty,
+nebo zcela zmizí odkaz na sezónní oznámení, může zůstat bez upozornění.
+
 ## Místní ověření
 
 Pro obrázky a PDF nainstalujte Tesseract s anglickými daty a pdftotext

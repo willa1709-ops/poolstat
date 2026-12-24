@@ -24,6 +24,7 @@ class ScheduledRefreshTests(unittest.TestCase):
                 ('missed run across midnight', previous, previous, before, True),
                 ('backup after previous day', previous, previous, backup, True),
                 ('backup after successful primary', current, current, backup, False),
+                ('retry after unreadable notice', dict(current, source_alert_count=1), dict(current, source_alert_count=1), backup, True),
                 ('retry after calendar failure', missing, missing, backup, True),
                 ('retry after partial primary', partial, partial, backup, True),
                 ('retry after deployment failure', current, previous, backup, True),

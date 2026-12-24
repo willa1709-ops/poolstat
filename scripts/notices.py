@@ -306,31 +306,59 @@ def sources(pool, pages, fetch):
             if len(seen) > 8:
                 break
             detail = BeautifulSoup(fetch(url) or '', 'html.parser')
-            if kind == 'jablonec':
-                for image, _ in links(detail, base, 'main .dw_typo img[src]', 'src'):
-                    yield 'image', image, None
-            elif kind == 'turnov-vysinka':
-                for image, _ in links(detail, base, '.type-attachment img[src]', 'src'):
+            if kind in ('jablonec', 'turnov-vysinka'):
+                selector = 'main .dw_typo img[src]' if kind == 'jablonec' else '.type-attachment img[src]'
+                images = list(links(detail, base, selector, 'src'))
+                if not images and 'oteviraci' in normalize(title + url):
+                    yield 'missing', url, None
+                for image, _ in images:
                     yield 'image', image, None
             elif body := detail.select_one('article .ds_text'):
                 yield 'text', url, body.get_text(' ', strip=True)
 
 
-def collect(pool, pages, today, fetch, headers):
+def document_problem(kind, text, rows, days):
+    """Check all parsed dates before selecting today and tomorrow."""
+    normalized = normalize(text)
+    if kind == 'jicin':
+        if 'aqua centr' not in normalized:
+            return 'Na druhé straně Sport Plus chybí oddíl Aqua centra.'
+        # Ordinary issues may carry no special timetable.
+        if not rows and not re.search(r'vanoc|provozni doba|oteviraci doba|datum\s+bazen', normalized):
+            return None
+    if not rows:
+        return 'Nepodařilo se rozpoznat žádné datum s provozní dobou.'
+    for day in days:
+        if day not in rows and min(rows) < day < max(rows):
+            return f'V rozpisu chybí čitelný řádek pro {day}.'
+    return None
+
+
+def collect(pool, pages, today, fetch, headers, report=None):
     days = (today, today + timedelta(days=1))
     kind = pool['id']
     found = {}
+
+    def warn(url, reason):
+        logging.warning('Cannot read %s notice %s: %s', kind, url, reason)
+        if report:
+            report('Sport Plus PDF' if kind == 'jicin' else 'Plakát', url, reason)
+
     for fmt, url, text in sources(pool, pages, fetch):
         try:
+            if fmt == 'missing':
+                warn(url, 'V oznámení o otevírací době nelze najít plakát.')
+                continue
             if fmt == 'pdf':
                 raw = binary(url, 20_000_000, headers)
                 text = subprocess.run(['pdftotext', '-layout', '-f', '2', '-l', '2', '-', '-'],
                                       input=raw, capture_output=True, check=True, timeout=20).stdout.decode()
-                if 'aqua centr' not in normalize(text):
-                    continue
-                rows = jicin_hours(text, pool['weekly_hours'], days)
+                rows = jicin_hours(text, pool['weekly_hours'], days) if 'aqua centr' in normalize(text) else {}
             elif fmt == 'image':
                 text = ocr(url, headers)
+                if (kind == 'jablonec' and 'bazen' not in normalize(text)
+                        and re.search(r'(?m)^\s*sauna\s*$', normalize(text))):
+                    continue
                 if kind == 'turnov-vysinka':
                     rows = vysinka_poster(text, url)
                 elif kind.startswith('mb-'):
@@ -339,6 +367,8 @@ def collect(pool, pages, today, fetch, headers):
                     rows = dated_table(text, kind)
             else:
                 rows = {day: article_hours(text, pool, day) for day in days}
+            if fmt in ('pdf', 'image') and (problem := document_problem(kind, text, rows, days)):
+                warn(url, problem)
             for day in days:
                 if rows.get(day) is None:
                     continue
@@ -347,6 +377,9 @@ def collect(pool, pages, today, fetch, headers):
                 if key in found and found[key].get('intervals') != rows[day]:
                     entry = {'kind': 'warning', 'message': 'Oznámení provozovatele se liší. Ověřte prosím hodiny.'}
                 found[key] = entry
-        except (ValueError, OSError, requests.RequestException, subprocess.SubprocessError) as exc:
-            logging.warning('Cannot read %s notice %s: %s', kind, url, exc)
+        except (ValueError, OSError, Image.DecompressionBombError, requests.RequestException, subprocess.SubprocessError) as exc:
+            if fmt in ('pdf', 'image'):
+                warn(url, f'Dokument nelze stáhnout nebo přečíst ({type(exc).__name__}).')
+            else:
+                logging.warning('Cannot read %s notice %s: %s', kind, url, exc)
     return found

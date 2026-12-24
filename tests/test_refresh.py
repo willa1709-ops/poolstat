@@ -296,3 +296,12 @@ class RefreshTests(unittest.TestCase):
         pool = self.generate()['pools'][0]
         self.assertEqual(pool['public_hours_today'], '14:00–20:00')
         self.assertEqual(pool['hours_exceptions']['2026-12-11']['intervals'], [['12:00', '14:00']])
+
+    def test_missing_hloubetin_pdf_reports_even_when_pool_is_closed(self):
+        self.feed.side_effect = lambda url, *args: (
+            None if url == update_data.hloubetin.PAGE else self.lane_feed(url, *args))
+        alerts = []
+        update_data.main(self.output, allow_missing_lanes=True, alerts=alerts)
+        self.assertEqual(json.loads(self.output.read_text())['source_alert_count'], 1)
+        self.assertEqual(alerts[0]['pool'], 'praha-hloubetin')
+        self.assertEqual(alerts[0]['url'], update_data.hloubetin.PAGE)

@@ -14,6 +14,8 @@ PUBLISHED = 'https://willa1709-ops.github.io/poolstat/data/pools.json'
 def can_skip_refresh(tracked, published, now):
     if not isinstance(tracked, dict) or tracked != published or tracked.get('lane_feed_gaps') != {}:
         return False
+    if tracked.get('source_alert_count'):
+        return False
     for pool in tracked.get('pools', []):
         if pool.get('id') == 'turnov-vysinka' and len(pool.get('calendar_hours', {})) != 2:
             return False

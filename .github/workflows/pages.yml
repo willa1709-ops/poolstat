@@ -54,6 +54,7 @@ jobs:
       contents: write
       pages: write
     outputs:
+      alerts: ${{ steps.generate.outputs.alerts }}
       generated_at: ${{ steps.data.outputs.generated_at }}
       source_sha: ${{ steps.source.outputs.sha }}
 
@@ -89,12 +90,14 @@ jobs:
         run: |
           python scripts/check_links.py
           python -m unittest discover -s tests
+          node --test tests/document_alerts.cjs
           npm ci
           npx playwright install --with-deps chromium
           npm test
 
       - name: Generate candidate pool data
-        run: python scripts/update_data.py --allow-missing-lanes --output .tmp/pools.candidate.json
+        id: generate
+        run: python scripts/update_data.py --report-alerts --allow-missing-lanes --output .tmp/pools.candidate.json
 
       - name: Validate generated data
         run: |
@@ -134,6 +137,30 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  document-alerts:
+    needs: build
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' && needs.build.outputs.alerts != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          persist-credentials: false
+      - name: Report unreadable posters and PDFs
+        uses: actions/github-script@v8
+        env:
+          ALERTS: ${{ needs.build.outputs.alerts }}
+          COMPLETE: ${{ needs.build.result == 'success' }}
+        with:
+          script: |
+            const sync = require('./scripts/document_alerts.cjs')
+            await sync(github, context, JSON.parse(process.env.ALERTS), process.env.COMPLETE === 'true')
 
   deploy:
     # Deploy in the same run as the data commit. On a main push or dispatch,

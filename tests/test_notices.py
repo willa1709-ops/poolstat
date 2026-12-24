@@ -102,3 +102,34 @@ PA 01.01. 2027 ZAVRENO"""
         for ambiguous in (text.replace('€T', 'PA'), text.replace('30.12.', '29.12.'),
                           text.split('\n', 1)[1]):
             self.assertNotIn(date(2026, 12, 31), n.dated_table(ambiguous, 'praha-hloubetin'))
+
+    def test_poster_alert_distinguishes_unreadable_off_date_and_sauna(self):
+        pool = {'id': 'jablonec', 'source_url': 'https://example.org/'}
+        url = 'https://example.org/poster.png'
+        for text, expected in [('Nový formát', 1), ('SAUNA\n1.1.2027 ZAVRENO', 0),
+                               ('BAZEN ATRAKCE\n1.1.2027 PATEK ZAVRENO ZAVRENO', 0),
+                               ('BAZEN ATRAKCE\n23.12.2026 STREDA ZAVRENO ZAVRENO\n'
+                                '24.12.2026 ???\n25.12.2026 PATEK ZAVRENO ZAVRENO', 1)]:
+            alerts = []
+            with patch.object(n, 'sources', return_value=[('image', url, None)]), patch.object(n, 'ocr', return_value=text):
+                n.collect(pool, [], date(2026, 12, 24), None, {}, lambda *args: alerts.append(args))
+            self.assertEqual(len(alerts), expected)
+            if expected:
+                self.assertEqual(alerts[0][:2], ('Plakát', url))
+
+    def test_missing_vysinka_attachment_reports_article(self):
+        pool = {'id': 'turnov-vysinka', 'source_url': 'https://example.org/'}
+        page = BeautifulSoup('<a href="/vanocni-oteviraci-vysinka/">Otevírací doba</a>', 'html.parser')
+        alerts = []
+        n.collect(pool, [page], date(2026, 12, 24), lambda url: '<main/>', {}, lambda *args: alerts.append(args))
+        self.assertEqual(alerts[0][1], 'https://example.org/vanocni-oteviraci-vysinka/')
+
+    def test_sport_plus_changed_layout_and_regular_issue(self):
+        pool = {'id': 'jicin', 'source_url': n.SPORT_PLUS, 'weekly_hours': {}}
+        for text, expected in [('Přesunutá stránka', 1), ('Aqua centrum – vánoční doba ???', 1),
+                               ('Aqua centrum – běžný měsíc', 0)]:
+            alerts = []
+            with patch.object(n, 'binary', return_value=b'pdf'), patch.object(n.subprocess, 'run') as reader:
+                reader.return_value.stdout = text.encode()
+                n.collect(pool, [], date(2026, 12, 24), None, {}, lambda *args: alerts.append(args))
+            self.assertEqual(len(alerts), expected)

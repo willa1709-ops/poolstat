@@ -368,7 +368,7 @@ def free_lanes_at(lane_availability, now: datetime):
     return None
 
 
-def main(output: Path | None = None, *, allow_missing_lanes=False):
+def main(output: Path | None = None, *, allow_missing_lanes=False, alerts=None):
     output = output if output is not None else OUT
     pools = json.loads(CONFIG.read_text(encoding="utf-8"))
     validate_config(pools)
@@ -376,8 +376,14 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
     fetched_at = now.isoformat(timespec="seconds")
     weekday = str(now.weekday())
     result = []
+    if alerts is None:
+        alerts = []
 
     for pool in pools:
+        def report(document, url, reason):
+            alerts.append({"pool": pool["id"], "name": f'{pool["city"]} – {pool["name"]}',
+                           "document": document, "url": url, "reason": reason})
+
         item = {
             k: v
             for k, v in pool.items()
@@ -419,7 +425,7 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
             key = day.date().isoformat()
             if key not in overrides and (exception := detect_exception(pool, text, day)):
                 detected[key] = exception
-        official = notices.collect(pool, pages, now.date(), fetch_html, UA)
+        official = notices.collect(pool, pages, now.date(), fetch_html, UA, report)
         item["official_notices"] = official
         for key, entry in official.items():
             if key not in overrides:
@@ -463,6 +469,9 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
                     fetched_at,
                 )
 
+        if pool.get("lane_feed_url") == hloubetin.PAGE and not lane_availability:
+            report("PDF drah", hloubetin.PAGE, "Nelze najít, stáhnout nebo přečíst týdenní PDF rozpis drah.")
+
         # A weekly plan does not establish lane counts on exceptional days.
         if lane_availability and lane_availability["source_url"] == hloubetin.PAGE:
             for day in (now, now + timedelta(days=1)):
@@ -494,6 +503,8 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
         "pools": result,
         "notice": "Počty vycházejí z rozpisů a rezervací. Na Výšince má veřejnost ve svých hodinách celý bazén."
     }
+    if alerts:
+        payload["source_alert_count"] = len(alerts)
     payload["lane_feed_gaps"] = validate_refresh(pools, payload, allow_missing_lanes=allow_missing_lanes)
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
@@ -517,5 +528,12 @@ if __name__ == "__main__":
     parser.add_argument('--output', type=Path, help='Candidate output path; defaults to data/pools.json')
     parser.add_argument('--allow-missing-lanes', action='store_true',
                         help='Publish verified hours and lane schedules from the available sources')
+    parser.add_argument('--report-alerts', action='store_true', help='Send document diagnostics to GitHub Actions')
     args = parser.parse_args()
-    main(args.output, allow_missing_lanes=args.allow_missing_lanes)
+    alerts = []
+    try:
+        main(args.output, allow_missing_lanes=args.allow_missing_lanes, alerts=alerts)
+    finally:
+        if args.report_alerts:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                print("alerts=" + json.dumps(alerts), file=stream)
