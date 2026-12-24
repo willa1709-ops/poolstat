@@ -146,7 +146,13 @@ function expected(p) {
     if (!remote) {
       // The selected time and both tabs must agree even if the lane source lists
       // availability on a day when the operator says the pool is closed.
-      const jicin = config.find(p=>p.id === 'jicin');
+      const jicin = {...config.find(p=>p.id === 'jicin'), date_hours:undefined,
+        hours_exceptions:{
+          '2026-12-23':{kind:'hours',intervals:[['10:00','21:00']]},
+          '2026-12-24':{kind:'hours',intervals:[]},
+          '2026-12-25':{kind:'hours',intervals:[['14:00','21:00']]},
+          '2027-01-01':{kind:'hours',intervals:[['14:00','21:00']]}
+        }};
       const lane_availability = {days: Object.fromEntries(
         ['2026-12-23','2026-12-24','2026-12-31','2027-01-01'].map(day=>
           [day,[{from:'06:00',to:'21:00',free:2}]]))};
@@ -154,7 +160,7 @@ function expected(p) {
       let generatedAt;
       await page.route('**/data/pools.json*',route=>route.fulfill({json:{
         ...fixture,generated_at:generatedAt,pools:[{...jicin,lane_availability,date:'2026-12-24',
-          public_hours_today:'06:00–08:00, 15:00–21:00',hours_uncertain:true}]
+          public_hours_today:'—',hours_uncertain:false}]
       }}));
       const poolCard = page.locator('#grid .card').filter({hasText:'Jičín'});
       const opening = () => poolCard.locator('.stat-primary .value').textContent();
@@ -248,9 +254,21 @@ function expected(p) {
       });
       const instant = '2026-12-30T23:15:00Z'; // 31 December in Prague.
       await mobile.clock.setFixedTime(new Date(instant));
-      const pools = config.map(pool => pool.id === 'jablonec' ? {...pool,
-        lane_availability:{days:{'2026-12-31':[{from:'08:00',to:'14:00',free:2}]}}
-      } : pool);
+      const pools = structuredClone(config);
+      const holiday = pools.find(p=>p.id === 'jablonec');
+      holiday.date_hours = undefined;
+      holiday.hours_exceptions = {
+        '2026-12-31':{kind:'hours',intervals:[['08:00','14:00']]},
+        '2027-01-01':{kind:'hours',intervals:[]}
+      };
+      holiday.lane_availability = {days:{'2026-12-31':[{from:'08:00',to:'14:00',free:2}]}};
+      const vysinka = pools.find(p=>p.id === 'turnov-vysinka');
+      vysinka.date_hours = undefined;
+      vysinka.hours_exceptions = {
+        '2026-12-31':{kind:'hours',intervals:[]},
+        '2027-01-01':{kind:'hours',intervals:[]},
+        '2027-01-02':{kind:'hours',intervals:[['14:00','19:00']]}
+      };
       let fail = true;
       let generatedAt = '2026-12-30T23:00:00Z';
       await mobile.route('**/data/pools.json*',route => fail

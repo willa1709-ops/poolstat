@@ -82,12 +82,16 @@ ověřené výjimky aplikace označí provoz za nepotvrzený.
 Na Štěpánce platí pro 25m bazén kvůli závodům 12. 12. 2026 zavřeno a
 13. 12. 2026 otevřeno od 15:00 podle [oznámení provozovatele](https://stepanka.bazenmb.cz/zavody-12-13-12-2026/).
 
-Vánoční výjimky vycházejí z oznámení [Výšinky](https://www.sportturnov.cz/vanocni-oteviraci-doba-v-bazenu-vysinka/)
-(22. 12. až 3. 1.) a [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
-(23. 12. až 1. 1., sloupec Bazén). Pro Jičín jsou zadaná data
-od 22. 12. 2026 do 1. 1. 2027 podle
-[prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/images/dokumenty/sport-plus/sport-plus-2026-12.pdf#page=2).
-Kondiční plavání v Jičíně končí 18. 12. a vrací se 5. 1.
+Pro Vánoce 2026 zůstávají v konfiguraci tři ručně ověřené výjimky.
+
+- Jičín 22. 12. otevřeno 14:00–21:00. Podle [Sport Plus, str. 2](https://www.sport-jicin.cz/images/dokumenty/sport-plus/sport-plus-2026-12.pdf#page=2)
+  končí kondiční plavání 18. 12. a vrací se 5. 1. Vánoční tabulka začíná až 23. 12.
+- Výšinka 23. 12. otevřeno 14:00–20:00. [Vánoční oznámení](https://www.sportturnov.cz/vanocni-oteviraci-doba-v-bazenu-vysinka/)
+  má přednost před ranním blokem v kalendáři skupin.
+- Hloubětín 31. 12. otevřeno 06:00–14:00. Plakát uvádí chybné datum, viz níže.
+
+Ostatní sváteční hodiny včetně [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
+se načítají z kalendářů a oznámení provozovatelů.
 
 Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport pro dnešek a zítřek.
 Počet drah bez zapsané rezervace nezaručuje dostupnost pro veřejnost.

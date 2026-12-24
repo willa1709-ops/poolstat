@@ -62,7 +62,7 @@ class ValidationTests(unittest.TestCase):
 
         pools = copy.deepcopy(CONFIG)
         jicin = next(p for p in pools if p['id'] == 'jicin')
-        jicin['date_hours']['2026-12-24'] = [['09:00', '11:00']]
+        jicin.setdefault('date_hours', {})['2026-12-24'] = [['09:00', '11:00']]
         with self.assertRaisesRegex(ValueError, 'published date_hours differs'):
             validate_payload(CONFIG, {'pools': pools})
 
@@ -81,7 +81,13 @@ class ValidationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'pools.json'
-            with patch.object(update_data, 'datetime', ChristmasEve), \
+            config = copy.deepcopy(CONFIG)
+            jicin = next(p for p in config if p['id'] == 'jicin')
+            jicin['date_hours'] = {'2026-12-24': [], '2026-12-25': [['14:00', '21:00']]}
+            source = Path(directory) / 'config.json'
+            source.write_text(json.dumps([jicin]))
+            with patch.object(update_data, 'CONFIG', source), \
+                 patch.object(update_data, 'datetime', ChristmasEve), \
                  patch('scripts.check_links.datetime', ChristmasEve), \
                  patch.object(update_data, 'fetch_html', return_value='Dne 24. 12. 2026 změna provozu.'), \
                  patch.object(update_data, 'parse_lane_feed', side_effect=fake_lanes), \
