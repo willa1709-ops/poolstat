@@ -55,7 +55,10 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(pool['public_hours_today'], '—')
         self.assertEqual(pool['hours_exceptions']['2026-12-11']['intervals'], [['14:00', '20:00']])
         self.assertIsNone(pool['lane_availability'])
+        self.calendar.return_value = {'2026-12-10': [['11:00', '13:00']]}
+        self.assertEqual(self.generate()['pools'][0]['free_lanes_now'], 4)
         self.calendar.return_value = {}
+        self.assertIsNone(self.generate()['pools'][0]['free_lanes_now'])
         self.assertTrue(self.generate()['pools'][0]['hours_uncertain'])
 
     def test_complete_refresh_and_calendar_without_lane_feed(self):

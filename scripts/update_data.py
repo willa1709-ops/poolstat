@@ -476,6 +476,8 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
 
         open_now, block = interval_state(intervals, now)
         free = free_lanes_at(lane_availability, now) if open_now else 0
+        if pool.get("whole_pool_public") and open_now and (override is not None or exc):
+            free = pool["total_lanes"]
         if item["hours_uncertain"]:
             open_now, block, free = None, None, None
 
@@ -494,7 +496,7 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
         "generated_at": fetched_at,
         "timezone": "Europe/Prague",
         "pools": result,
-        "notice": "Volné dráhy se zobrazí jen tam, kde má každá dráha pro daný čas explicitní stav. Chybějící data se neodhadují."
+        "notice": "Počty vycházejí z rozpisů a rezervací. Na Výšince má veřejnost ve svých hodinách celý bazén."
     }
     payload["lane_feed_gaps"] = validate_refresh(pools, payload, allow_missing_lanes=allow_missing_lanes)
     output.parent.mkdir(parents=True, exist_ok=True)

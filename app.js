@@ -241,6 +241,10 @@ function lanes(p, live, clock, stale) {
   if (live.uncertain) return '?';
   if (p.status === 'reconstruction' || !live.open) return '0';
   if (stale) return '?';
+  if (p.whole_pool_public) {
+    const confirmed = hoursOverride(p, clock) !== null || p.hours_exceptions?.[clock.date]?.kind === 'hours';
+    return confirmed ? String(p.total_lanes) : '?';
+  }
   const current = laneCount(p, clock);
   return current === null ? '?' : String(current);
 }
@@ -313,8 +317,11 @@ function card(p, clock, view, stale, laneFeedGaps) {
   const stats = node('div', 'stats');
   stats.append(stat(uncertain ? 'Běžný rozvrh – nepotvrzený' : isTomorrow ? 'Zítra veřejnost' : 'Dnes veřejnost', opening, { primary: true }));
 
-  const laneTitle = state => state.open && p.lane_availability?.source === 'isportsystem.cz'
-    ? 'Dráhy bez rezervace' : 'Volné dráhy';
+  function laneTitle(state) {
+    if (p.whole_pool_public) return 'Dráhy pro veřejnost';
+    if (state.open && p.lane_availability?.source === 'isportsystem.cz') return 'Dráhy bez rezervace';
+    return 'Volné dráhy';
+  }
   if (!isTomorrow) {
     const free = lanes(p, live, clock, stale);
     const laneLabel = p.total_lanes ? `${free} / ${p.total_lanes}` : free;

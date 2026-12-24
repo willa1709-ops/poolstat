@@ -46,7 +46,9 @@ v pondělí a ve středu 06:30–07:30. Školní a klubové lekce ani aqua aerob
 nezapočítávají. Uzavírky a sanitace se odečtou. Samotné školní prázdniny
 neznamenají uzavření bazénu. Ověřené výjimky date_hours a datovaná oznámení
 na webu mají přednost. Při výpadku se běžný rozvrh označí jako nepotvrzený.
-Kalendáře neuvádějí obsazenost jednotlivých drah.
+Výšinka vyhrazuje vždy celý bazén. Nastavení whole_pool_public proto při
+potvrzeném veřejném plavání přiřadí všechny čtyři dráhy. Jde o vyhrazení
+drah pro veřejnost, počet plavců ve vodě se nesleduje.
 
 Při neúspěšném opětovném načtení stránka uchová naposledy načtený snímek
 a označí výpadek. Z údajů starších než 30 hodin nezobrazuje počty volných drah.

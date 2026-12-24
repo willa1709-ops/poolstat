@@ -307,10 +307,26 @@ function expected(p) {
       await reload.tap();
       await mobile.getByText(/2\.\s*1\.\s*2027.*6:00:00/).waitFor();
       assert.equal(await opening(turnov),'14:00–19:00');
-      assert.match(await turnov.locator('.stat').filter({hasText:'Volné dráhy teď'}).textContent(),/\? \/ 4/);
+      assert.match(await turnov.locator('.stat').filter({hasText:'Dráhy pro veřejnost teď'}).textContent(),/4 \/ 4/);
       await mobile.getByRole('tab',{name:'Zítra',exact:true}).tap();
       assert.equal(await opening(jablonec),'08:00–20:00');
       assert.match(await jablonec.locator('.stat').filter({hasText:'Volné dráhy zítra'}).textContent(),/\? \/ 8/);
+      const pool = pools.find(p=>p.id === 'turnov-vysinka');
+      pool.hours_exceptions = {
+        '2027-01-04':{kind:'hours',intervals:[['06:30','07:30']]},
+        '2027-01-05':{kind:'warning',message:'Nepotvrzený čas'}
+      };
+      generatedAt = '2027-01-04T04:17:00Z';
+      await mobile.clock.setFixedTime(new Date('2027-01-04T05:30:00Z'));
+      await reload.tap();
+      await mobile.getByRole('tab',{name:'Dnes',exact:true}).tap();
+      const allocated = text => turnov.locator('.stat').filter({hasText:'Dráhy pro veřejnost '+text}).locator('.value').textContent();
+      assert.equal(await allocated('teď'),'4 / 4');
+      await time.fill('07:30');
+      await time.press('Tab');
+      assert.equal(await allocated('v 07:30'),'0 / 4');
+      await mobile.getByRole('tab',{name:'Zítra',exact:true}).tap();
+      assert.equal(await allocated('zítra'),'? / 4');
       await mobile.close();
     }
     if (!remote) {
