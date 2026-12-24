@@ -14,10 +14,10 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
-    from . import hloubetin, vysinka
+    from . import hloubetin, notices, vysinka
     from .check_links import validate_config, validate_refresh
 else:
-    import hloubetin, vysinka
+    import hloubetin, notices, vysinka
     from check_links import validate_config, validate_refresh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,16 +90,6 @@ def fetch_html(url: str) -> str | None:
             return content.decode(encoding, errors="replace")
     except requests.RequestException:
         return None
-    except Exception:
-        return None
-
-
-def fetch_text(url: str) -> str | None:
-    html = fetch_html(url)
-    if not html:
-        return None
-    try:
-        return BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
     except Exception:
         return None
 
@@ -415,7 +405,8 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
         if pool.get("updates_url"):
             check_urls.append(pool["updates_url"])
         check_urls = list(dict.fromkeys(check_urls))
-        fetched_texts = [fetch_text(url) for url in check_urls]
+        pages = [BeautifulSoup(fetch_html(url) or "", "html.parser") for url in check_urls]
+        fetched_texts = [page.get_text(" ", strip=True) for page in pages]
         valid_texts = [text for text in fetched_texts if text]
         text = " ".join(valid_texts) if valid_texts else None
         item["source_fetch_ok"] = len(valid_texts) == len(check_urls)
@@ -428,6 +419,12 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
             key = day.date().isoformat()
             if key not in overrides and (exception := detect_exception(pool, text, day)):
                 detected[key] = exception
+        if pool["id"] != "turnov-vysinka":
+            official = notices.collect(pool, pages, now.date(), fetch_html, UA)
+            item["official_notices"] = official
+            for key, entry in official.items():
+                if key not in overrides:
+                    detected[key] = entry
         if pool["id"] == "turnov-vysinka":
             hours = vysinka.read(pool["lane_source_url"], now.date(), fetch_html)
             item["calendar_hours"] = hours

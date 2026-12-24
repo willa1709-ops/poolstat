@@ -345,7 +345,15 @@ function card(p, clock, view, stale, laneFeedGaps) {
   if (p.source_fetch_ok === false) {
     article.append(node('div', 'warning', 'Kontrola oficiálního zdroje se nezdařila; zobrazen je uložený pravidelný rozvrh.'));
   }
-  if (p.notes) article.append(detailsNote(p.notes));
+  const notice = p.official_notices?.[targetClock.date];
+  const noticeLink = notice?.kind === 'hours' && !warning &&
+    JSON.stringify(notice.intervals) === JSON.stringify(intervals)
+    ? externalLink('Mimořádná otevírací doba ↗', notice.source_url) : null;
+  if (p.notes || noticeLink) {
+    const details = detailsNote(p.notes || '');
+    if (noticeLink) details.append(noticeLink);
+    article.append(details);
+  }
 
   const links = node('div', 'links');
   const source = externalLink('Oficiální zdroj ↗', p.source_url);

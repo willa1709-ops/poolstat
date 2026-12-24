@@ -13,6 +13,7 @@ from scripts.check_links import validate_refresh
 
 class RefreshTests(unittest.TestCase):
     def setUp(self):
+        self.notices = self.enterContext(patch.object(update_data.notices, 'collect', return_value={}))
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.output = Path(self.directory.name) / 'pools.json'
@@ -24,7 +25,7 @@ class RefreshTests(unittest.TestCase):
         for module in ('scripts.update_data', 'scripts.check_links'):
             clock = self.mocks.enter_context(patch(f'{module}.datetime', wraps=datetime))
             clock.now.return_value = self.now
-        self.mocks.enter_context(patch.object(update_data, 'fetch_text', return_value='Official pool programme'))
+        self.mocks.enter_context(patch.object(update_data, 'fetch_html', return_value='Official pool programme'))
         self.calendar = self.mocks.enter_context(patch.object(update_data.vysinka, "read", return_value={}))
         self.feed = self.mocks.enter_context(patch.object(update_data, 'parse_lane_feed', side_effect=self.lane_feed))
         self.mocks.enter_context(patch.object(update_data, 'parse_mb_official_lane_feed', side_effect=self.lane_feed))
@@ -48,6 +49,18 @@ class RefreshTests(unittest.TestCase):
     def assert_original_preserved(self):
         self.assertEqual(self.output.read_bytes(), self.original)
         self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+
+    def test_dated_notices_override_weekly_hours_for_both_tabs(self):
+        def collect(pool, *args):
+            if pool['id'] != 'mb-stepanka':
+                return {}
+            return {day: {'kind': 'hours', 'intervals': slots, 'source_url': pool['source_url']}
+                    for day, slots in [('2026-12-10', [['08:30', '14:00']]), ('2026-12-11', [])]}
+        self.notices.side_effect = collect
+        pool = next(p for p in self.generate()['pools'] if p['id'] == 'mb-stepanka')
+        self.assertEqual(pool['public_hours_today'], '08:30–14:00')
+        self.assertTrue(pool['open_now'])
+        self.assertEqual(pool['hours_exceptions']['2026-12-11']['intervals'], [])
 
     def test_turnov_calendar_replaces_weekly_hours_for_both_days(self):
         self.calendar.return_value = {'2026-12-10': [], '2026-12-11': [['14:00', '20:00']]}
@@ -83,7 +96,7 @@ class RefreshTests(unittest.TestCase):
         def fetch(url):
             return next((notice for key, notice in notices.items() if key in url), 'Regular programme')
 
-        with patch.object(update_data, 'fetch_text', side_effect=fetch):
+        with patch.object(update_data, 'fetch_html', side_effect=fetch):
             payload = self.generate()
         pools = {p['id']: p for p in payload['pools']}
         self.assertEqual(pools['turnov-vysinka']['hours_exceptions'], {
@@ -119,7 +132,7 @@ class RefreshTests(unittest.TestCase):
                     return result
 
                 self.feed.side_effect = feed
-                with patch.object(update_data, 'fetch_text', side_effect=fetch):
+                with patch.object(update_data, 'fetch_html', side_effect=fetch):
                     payload = self.generate()
                 pool = next(p for p in payload['pools'] if p['id'] == 'jablonec')
                 for date in closed_days:
@@ -138,7 +151,7 @@ class RefreshTests(unittest.TestCase):
             return None if 'jablonec' in url else self.lane_feed(url, count, updated)
 
         self.feed.side_effect = feed
-        with patch.object(update_data, 'fetch_text', side_effect=fetch):
+        with patch.object(update_data, 'fetch_html', side_effect=fetch):
             with self.assertRaisesRegex(ValueError, "jablonec: tomorrow's configured lane feed is unavailable"):
                 self.generate()
         self.assert_original_preserved()
@@ -146,7 +159,7 @@ class RefreshTests(unittest.TestCase):
     def test_partial_official_fetch_preserves_previous_snapshot(self):
         def fetch(url):
             return None if 'bazenhloubetin.eu' in url else 'Official programme'
-        with patch.object(update_data, 'fetch_text', side_effect=fetch):
+        with patch.object(update_data, 'fetch_html', side_effect=fetch):
             with self.assertRaisesRegex(ValueError, 'praha-hloubetin: official source'):
                 self.generate()
         self.assert_original_preserved()
@@ -247,7 +260,7 @@ class RefreshTests(unittest.TestCase):
         config = copy.deepcopy(self.config)
         config[0]['source_url'] = 'http://invalid.example'
         bad_config.write_text(json.dumps(config))
-        with patch.object(update_data, 'CONFIG', bad_config), patch.object(update_data, 'fetch_text') as fetch:
+        with patch.object(update_data, 'CONFIG', bad_config), patch.object(update_data, 'fetch_html') as fetch:
             with self.assertRaises(ValueError):
                 self.generate()
             fetch.assert_not_called()

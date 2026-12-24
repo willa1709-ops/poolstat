@@ -64,6 +64,21 @@ nebo celodenní uzavření mají přednost před týdenním rozvrhem. Rozpoznan�
 ale nejednoznačná změna se zobrazí jako nepotvrzená a volné dráhy se neodhadují.
 Když se žádná výjimka nerozpozná, zobrazí se běžný rozvrh.
 
+Při každé aktualizaci se pro oba dny hledají také tyto podklady.
+
+- Jablonec – plakáty z aktualit bazénu, pouze sloupec Bazén.
+- Jičín – datovaná tabulka Aqua centra na druhé straně aktuálního
+  [Sport Plus](https://www.sport-jicin.cz/sport-plus). Jiné části časopisu se nepoužijí.
+- Štěpánka a Sokolovna – společný plakát na stránkách bazénů a texty
+  aktualit včetně částečných uzavírek 25m bazénu kvůli závodům.
+- Hloubětín – datované plakáty na webu a články v sekci Omezení.
+
+Rozpoznané údaje a odkazy se ukládají do `official_notices`. Pokud odpovídají
+zobrazeným hodinám, najdete zdroj v Podrobnostech. Ověřená `date_hours`
+mají nadále přednost. Nečitelné obrázky, nestandardní formáty a neznámé
+formulace mohou uniknout rozpoznání. Při rozporu čitelných podkladů bez
+ověřené výjimky aplikace označí provoz za nepotvrzený.
+
 Na Štěpánce platí pro 25m bazén kvůli závodům 12. 12. 2026 zavřeno a
 13. 12. 2026 otevřeno od 15:00 podle [oznámení provozovatele](https://stepanka.bazenmb.cz/zavody-12-13-12-2026/).
 
@@ -71,7 +86,7 @@ Vánoční výjimky vycházejí z oznámení [Výšinky](https://www.sportturnov
 (22. 12. až 3. 1.) a [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
 (23. 12. až 1. 1., sloupec Bazén). Pro Jičín jsou zadaná data
 od 22. 12. 2026 do 1. 1. 2027 podle
-[prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/uploads/dokumenty/sport-plus/sport_plus.pdf#page=2).
+[prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/images/dokumenty/sport-plus/sport-plus-2026-12.pdf#page=2).
 Kondiční plavání v Jičíně končí 18. 12. a vrací se 5. 1.
 
 Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport pro dnešek a zítřek.
@@ -93,6 +108,8 @@ a dne v týdnu je provoz 6–14 přiřazen k 31. prosinci 2026.
 
 ## Místní ověření
 
+Pro obrázky a PDF nainstalujte Tesseract s anglickými daty a pdftotext
+(balíčky tesseract-ocr, tesseract-ocr-eng a poppler-utils).
 Použijte Python 3.12, Node.js 22 a Chromium pro Playwright; závislosti instalujte
 z `requirements.txt` a přes `npm ci`. Pro systémový Chromium lze nastavit
 `CHROMIUM_EXECUTABLE_PATH`.

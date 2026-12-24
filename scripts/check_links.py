@@ -118,6 +118,12 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
             continue
         if pool.get('source_fetch_ok') is not True:
             raise ValueError(f"{pool['id']}: official source could not be fetched")
+        for day, notice in pool.get('official_notices', {}).items():
+            if day not in (today, tomorrow):
+                raise ValueError('Unexpected notice date')
+            if notice.get('kind') == 'hours':
+                validate_date_hours(pool['id'], {day: notice['intervals']})
+                validate_url(notice['source_url'])
         exceptions = pool.get('hours_exceptions', {})
         if not isinstance(exceptions, dict) or set(exceptions) - {today, tomorrow}:
             raise ValueError(f"{pool['id']}: invalid hours exception dates")

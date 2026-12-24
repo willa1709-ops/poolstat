@@ -15,6 +15,7 @@ CONFIG = json.loads(Path('config/pools.json').read_text())
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(update_data.notices, 'collect', return_value={}))
         self.enterContext(patch.object(update_data.vysinka, "read", return_value={}))
 
     def test_config(self):
@@ -82,7 +83,7 @@ class ValidationTests(unittest.TestCase):
             output = Path(directory) / 'pools.json'
             with patch.object(update_data, 'datetime', ChristmasEve), \
                  patch('scripts.check_links.datetime', ChristmasEve), \
-                 patch.object(update_data, 'fetch_text', return_value='Dne 24. 12. 2026 změna provozu.'), \
+                 patch.object(update_data, 'fetch_html', return_value='Dne 24. 12. 2026 změna provozu.'), \
                  patch.object(update_data, 'parse_lane_feed', side_effect=fake_lanes), \
                  patch.object(update_data, 'parse_mb_official_lane_feed', side_effect=fake_lanes):
                 update_data.main(output)
@@ -103,7 +104,7 @@ class ValidationTests(unittest.TestCase):
     def test_failed_fetch_does_not_create_payload(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'pools.json'
-            with patch.object(update_data, 'OUT', output), patch.object(update_data, 'fetch_text', return_value=None), patch.object(update_data, 'fetch_html', return_value=None), patch.object(update_data, 'parse_lane_feed', return_value=None):
+            with patch.object(update_data, 'OUT', output), patch.object(update_data, 'fetch_html', return_value=None), patch.object(update_data, 'parse_lane_feed', return_value=None):
                 with self.assertRaisesRegex(ValueError, 'official source could not be fetched'):
                     update_data.main()
             self.assertFalse(output.exists())
