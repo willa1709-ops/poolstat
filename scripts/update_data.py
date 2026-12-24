@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -15,8 +14,10 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
+    from . import hloubetin
     from .check_links import validate_config, validate_refresh
 else:
+    import hloubetin
     from check_links import validate_config, validate_refresh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -276,60 +277,9 @@ def isport_feed(url, count, fetched_at):
     return None
 
 
-HLOUBETIN_PAGE = "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/"
-HLOUBETIN_PDF = "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf"
-PLAN_SHA256 = "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba"
-
-# Counts of blue public lanes in the verified 2026/27 plan, Monday first.
-# Each pair gives a change of count at the indicated time, until 22:00.
-PUBLIC_LANES = (
-    "06:00=6 08:00=0 12:30=6 14:00=4 15:00=6 16:00=0 20:00=5 21:00=6",
-    "06:00=6 06:15=5 07:30=6 08:00=0 12:30=6 16:00=0 18:00=5 21:00=6",
-    "06:00=6 06:15=5 07:30=6 08:00=0 12:30=6 14:00=3 15:00=0 18:00=6 18:15=5 19:45=6 20:00=5 21:00=6",
-    "06:00=6 06:30=5 07:30=6 08:00=0 12:30=6 14:00=4 15:00=6 16:00=0 18:00=6 19:00=3 21:00=6",
-    "06:00=6 08:00=0 12:30=6 13:00=5 15:00=0 18:00=6",
-    "10:00=6 21:00=0",
-    "10:00=6 18:00=5 19:00=6 19:30=5 20:30=6 21:00=0",
-)
-
-
-def current_plan(url):
-    page = fetch_html(HLOUBETIN_PAGE)
-    if not page or not BeautifulSoup(page, "html.parser").find("a", href=url):
-        return False
-    try:
-        with requests.get(url, headers=UA, timeout=(5, 20), stream=True) as response:
-            response.raise_for_status()
-            digest = hashlib.sha256()
-            size = 0
-            for chunk in response.iter_content(65536):
-                size += len(chunk)
-                if size > MAX_HTML_BYTES:
-                    return False
-                digest.update(chunk)
-            return digest.hexdigest() == PLAN_SHA256
-    except requests.RequestException:
-        return False
-
-
-def hloubetin_feed(url, fetched_at):
-    if not current_plan(url):
-        return None
-    today = datetime.fromisoformat(fetched_at).astimezone(TZ).date()
-    days = {}
-    for day in (today, today + timedelta(days=1)):
-        changes = [pair.split("=") for pair in PUBLIC_LANES[day.weekday()].split()]
-        changes.append(("22:00", "0"))
-        days[day.isoformat()] = [
-            {"from": start, "to": end, "free": int(value), "known_lanes": 6}
-            for (start, value), (end, _) in zip(changes, changes[1:]) if value != "0"
-        ]
-    return {"source": "bazenhloubetin.eu", "source_url": url, "fetched_at": fetched_at, "days": days}
-
-
 def parse_lane_feed(url, total_lanes, fetched_at):
-    if url == HLOUBETIN_PDF and total_lanes == 6:
-        return hloubetin_feed(url, fetched_at)
+    if url == hloubetin.PAGE and total_lanes == 6:
+        return hloubetin.feed(fetch_html(url), fetched_at, UA)
     if url in (JICIN, JABLONEC):
         return isport_feed(url, total_lanes, fetched_at)
     raise ValueError(f"Unknown lane source: {url}")
@@ -506,7 +456,7 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
                 )
 
         # A weekly plan does not establish lane counts on exceptional days.
-        if lane_availability and lane_availability["source_url"] == HLOUBETIN_PDF:
+        if lane_availability and lane_availability["source_url"] == hloubetin.PAGE:
             for day in (now, now + timedelta(days=1)):
                 key = day.date().isoformat()
                 if key in overrides or key in detected:

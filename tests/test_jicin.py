@@ -56,23 +56,3 @@ class JablonecTests(unittest.TestCase):
                          [('14:00', '15:00', 1), ('15:00', '15:30', 2)])
         self.assertEqual(data.isport_slots(html.replace(last, PHONE), DAY, 2, 20)[-1]['to'], '15:00')
         self.assertFalse(data.isport_slots(html, DAY, 8, 20))
-
-
-class HloubetinTests(unittest.TestCase):
-    @patch.object(data, 'current_plan', return_value=True)
-    def test_public_slots_from_weekly_plan(self, check):
-        feed = data.hloubetin_feed(data.HLOUBETIN_PDF, '2027-01-06T05:17:00+01:00')
-        self.assertEqual(feed['source_url'], data.HLOUBETIN_PDF)
-        for day, time, free in [('06', '14:30', 3), ('06', '15:00', None), ('07', '19:30', 3)]:
-            now = data.datetime.fromisoformat(f'2027-01-{day}T{time}:00+01:00')
-            self.assertEqual(data.free_lanes_at(feed, now), free)
-
-    @patch.object(data.requests, 'get')
-    @patch.object(data, 'fetch_html')
-    def test_changed_or_removed_plan_is_not_used(self, fetch, get):
-        fetch.return_value = '<a href="other.pdf">PDF</a>'
-        self.assertFalse(data.current_plan(data.HLOUBETIN_PDF))
-        get.assert_not_called()
-        fetch.return_value = f'<a href="{data.HLOUBETIN_PDF}">PDF</a>'
-        get.return_value.__enter__.return_value.iter_content.return_value = [b'changed']
-        self.assertFalse(data.current_plan(data.HLOUBETIN_PDF))

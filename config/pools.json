@@ -508,11 +508,11 @@
       ]
     },
     "notes": "Počet drah vychází z týdenního plánu provozovatele. Návštěvníci mají opustit prostor bazénu 15 minut před koncem veřejného bloku; mimořádná omezení se kontrolují na oficiálním webu.",
-    "lane_source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
+    "lane_source_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
     "lane_lengths_m": [
       25
     ],
-    "lane_feed_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
+    "lane_feed_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
     "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
     "updates_label": "Omezení"
   }
