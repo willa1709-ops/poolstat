@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -177,17 +178,19 @@ def merge_timeline(items):
     return merged
 
 
+JABLONEC = "https://sportjablonec.isportsystem.cz/?op=tab-id-20"
 JICIN = "https://sport-jicin.isportsystem.cz/?op=tab-id-44"
 
 
-def jicin_slots(html, day, count):
+def isport_slots(html, day, count, sport):
     """Read only the swimming grid. Phone-only cells mean no listed booking."""
     soup = BeautifulSoup(html, "html.parser")
-    marker = soup.select_one(f'.schemaTop [data-id_sport="44"][data-date="{day}"]')
+    field = "unbooked" if sport == 44 else "free"
+    marker = soup.select_one(f'.schemaTop [data-id_sport="{sport}"][data-date="{day}"]')
     if not marker:
         return []
     wrapper = marker.find_parent(class_="schemaTop").find_next_sibling()
-    table = wrapper.select_one("table.schema_sport_44") if wrapper else None
+    table = wrapper.select_one(f"table.schema_sport_{sport}") if wrapper else None
     if not table:
         return []
     headers = table.select("tr.times td")
@@ -214,12 +217,17 @@ def jicin_slots(html, day, count):
             classes = cell.get("class", [])
             if "booked" in classes:
                 unbooked = 0
-            elif "tdNoBooking" in classes and cell.get("title") == "Rezervace pouze telefonicky":
+            elif sport == 20 and cell.get("title", "").endswith(" Vyhrazeno pro veřejnost"):
+                unbooked = 1
+            elif sport == 44 and "tdNoBooking" in classes and cell.get("title") == "Rezervace pouze telefonicky":
                 unbooked = 1
             else:
                 unbooked = None
             lane.extend([unbooked] * int(span))
-        if len(lane) != len(headers) * 2:
+        # Jablonec closes at the half hour on some days.
+        if len(lane) != len(headers) * 2 and not (sport == 20 and len(lane) == len(headers) * 2 - 1):
+            return []
+        if lanes and len(lane) != len(lanes[0]):
             return []
         lanes.append(lane)
 
@@ -231,20 +239,22 @@ def jicin_slots(html, day, count):
         minute = start + i * 30
         if None in column:
             continue
-        if not slots or slots[-1]["to"] != label(minute) or slots[-1]["unbooked"] != sum(column):
-            slots.append({"from": label(minute), "unbooked": sum(column), "known_lanes": count})
+        if not slots or slots[-1]["to"] != label(minute) or slots[-1][field] != sum(column):
+            slots.append({"from": label(minute), field: sum(column), "known_lanes": count})
         slots[-1]["to"] = label(minute + 30)
     return slots
 
 
-def jicin_feed(count, fetched_at):
+def isport_feed(url, count, fetched_at):
+    sport = 44 if url == JICIN else 20
+    endpoint = url.split("?")[0] + "ajax/ajax.schema.php"
     today = datetime.fromisoformat(fetched_at).astimezone(TZ).date()
     days = {}
     for day in (today, today + timedelta(days=1)):
         try:
             # Public date selector used by the iSport timetable.
-            with requests.post("https://sport-jicin.isportsystem.cz/ajax/ajax.schema.php",
-                               data=dict(id_sport=44, day=day.day, month=day.month, year=day.year,
+            with requests.post(endpoint,
+                               data=dict(id_sport=sport, day=day.day, month=day.month, year=day.year,
                                          event="changeDate", timetableWidth=1210),
                                headers=UA, timeout=(5, 20), stream=True, allow_redirects=False) as response:
                 response.raise_for_status()
@@ -255,102 +265,74 @@ def jicin_feed(count, fetched_at):
                         break
                 if len(html) > MAX_HTML_BYTES:
                     continue
-                slots = jicin_slots(html.decode("utf-8"), day.isoformat(), count)
+                slots = isport_slots(html.decode("utf-8"), day.isoformat(), count, sport)
                 if slots:
                     days[day.isoformat()] = slots
         except (requests.RequestException, OSError, UnicodeError):
             continue
     if days:
-        return {"source": "isportsystem.cz", "source_url": JICIN, "fetched_at": fetched_at, "days": days}
+        source = "isportsystem.cz" if sport == 44 else "sportjablonec.isportsystem.cz"
+        return {"source": source, "source_url": url, "fetched_at": fetched_at, "days": days}
     return None
 
 
-def parse_lane_feed(url: str, total_lanes: int | None, fetched_at: str):
-    """Read iSport reservations or explicit per-lane slots from the schedule mirror.
+HLOUBETIN_PAGE = "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/"
+HLOUBETIN_PDF = "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf"
+PLAN_SHA256 = "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba"
 
-    A free-lane count is emitted only when every lane has an explicit slot covering
-    the interval. Missing rows/slots therefore stay unknown instead of being guessed.
-    """
-    if not total_lanes:
-        return None
-    if url == JICIN:
-        return jicin_feed(total_lanes, fetched_at)
-    html = fetch_html(url)
-    if not html:
-        return None
+# Counts of blue public lanes in the verified 2026/27 plan, Monday first.
+# Each pair gives a change of count at the indicated time, until 22:00.
+PUBLIC_LANES = (
+    "06:00=6 08:00=0 12:30=6 14:00=4 15:00=6 16:00=0 20:00=5 21:00=6",
+    "06:00=6 06:15=5 07:30=6 08:00=0 12:30=6 16:00=0 18:00=5 21:00=6",
+    "06:00=6 06:15=5 07:30=6 08:00=0 12:30=6 14:00=3 15:00=0 18:00=6 18:15=5 19:45=6 20:00=5 21:00=6",
+    "06:00=6 06:30=5 07:30=6 08:00=0 12:30=6 14:00=4 15:00=6 16:00=0 18:00=6 19:00=3 21:00=6",
+    "06:00=6 08:00=0 12:30=6 13:00=5 15:00=0 18:00=6",
+    "10:00=6 21:00=0",
+    "10:00=6 18:00=5 19:00=6 19:30=5 20:30=6 21:00=0",
+)
 
+
+def current_plan(url):
+    page = fetch_html(HLOUBETIN_PAGE)
+    if not page or not BeautifulSoup(page, "html.parser").find("a", href=url):
+        return False
     try:
-        soup = BeautifulSoup(html, "html.parser")
-        days = {}
+        with requests.get(url, headers=UA, timeout=(5, 20), stream=True) as response:
+            response.raise_for_status()
+            digest = hashlib.sha256()
+            size = 0
+            for chunk in response.iter_content(65536):
+                size += len(chunk)
+                if size > MAX_HTML_BYTES:
+                    return False
+                digest.update(chunk)
+            return digest.hexdigest() == PLAN_SHA256
+    except requests.RequestException:
+        return False
 
-        for day_node in soup.select('[id^="laneDay"]'):
-            day_id = day_node.get("id", "")
-            m_date = re.fullmatch(r"laneDay(\d{4}-\d{2}-\d{2})", day_id)
-            if not m_date:
-                continue
-            day = m_date.group(1)
 
-            rows = day_node.select(".lane-row:not(.lane-row--axis)")
-            if len(rows) != int(total_lanes):
-                continue
-
-            lanes = []
-            for row in rows:
-                slots = []
-                for el in row.select(".lane-slot[title]"):
-                    title = el.get("title", "")
-                    m = re.match(
-                        r"\s*(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})\s*·\s*([^·]+)",
-                        title,
-                    )
-                    if not m:
-                        continue
-                    start_s, end_s, category = m.group(1).zfill(5), m.group(2).zfill(5), m.group(3).strip()
-                    start_m, end_m = hhmm_minutes(start_s), hhmm_minutes(end_s)
-                    if start_m is None or end_m is None or end_m <= start_m:
-                        continue
-                    kind = "public" if "veřejnost" in category.lower() else "occupied"
-                    slots.append({"from": start_s, "to": end_s, "start": start_m, "end": end_m, "kind": kind})
-                lanes.append(slots)
-
-            boundaries = sorted({x for lane in lanes for slot in lane for x in (slot["start"], slot["end"])})
-            timeline = []
-            for start_m, end_m in zip(boundaries, boundaries[1:]):
-                if end_m <= start_m:
-                    continue
-                mid = (start_m + end_m) / 2
-                active = []
-                complete = True
-                for lane in lanes:
-                    matches = [slot for slot in lane if slot["start"] <= mid < slot["end"]]
-                    if len(matches) != 1:
-                        complete = False
-                        break
-                    active.append(matches[0])
-                if not complete:
-                    continue
-
-                timeline.append({
-                    "from": f"{start_m // 60:02d}:{start_m % 60:02d}",
-                    "to": "24:00" if end_m == 1440 else f"{end_m // 60:02d}:{end_m % 60:02d}",
-                    "free": sum(1 for slot in active if slot["kind"] == "public"),
-                    "known_lanes": len(active),
-                })
-
-            if timeline:
-                days[day] = merge_timeline(timeline)
-
-        if not days:
-            return None
-        return {
-            "source": "jduplavat.cz",
-            "source_url": url,
-            "fetched_at": fetched_at,
-            "days": days,
-        }
-    except Exception:
+def hloubetin_feed(url, fetched_at):
+    if not current_plan(url):
         return None
+    today = datetime.fromisoformat(fetched_at).astimezone(TZ).date()
+    days = {}
+    for day in (today, today + timedelta(days=1)):
+        changes = [pair.split("=") for pair in PUBLIC_LANES[day.weekday()].split()]
+        changes.append(("22:00", "0"))
+        days[day.isoformat()] = [
+            {"from": start, "to": end, "free": int(value), "known_lanes": 6}
+            for (start, value), (end, _) in zip(changes, changes[1:]) if value != "0"
+        ]
+    return {"source": "bazenhloubetin.eu", "source_url": url, "fetched_at": fetched_at, "days": days}
 
+
+def parse_lane_feed(url, total_lanes, fetched_at):
+    if url == HLOUBETIN_PDF and total_lanes == 6:
+        return hloubetin_feed(url, fetched_at)
+    if url in (JICIN, JABLONEC):
+        return isport_feed(url, total_lanes, fetched_at)
+    raise ValueError(f"Unknown lane source: {url}")
 
 
 def parse_mb_official_lane_feed(url: str, total_lanes: int | None, fetched_at: str):
@@ -522,6 +504,13 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
                     pool.get("total_lanes"),
                     fetched_at,
                 )
+
+        # A weekly plan does not establish lane counts on exceptional days.
+        if lane_availability and lane_availability["source_url"] == HLOUBETIN_PDF:
+            for day in (now, now + timedelta(days=1)):
+                key = day.date().isoformat()
+                if key in overrides or key in detected:
+                    lane_availability["days"].pop(key, None)
 
         open_now, block = interval_state(intervals, now)
         free = free_lanes_at(lane_availability, now) if open_now else 0

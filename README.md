@@ -70,6 +70,18 @@ Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport pro
 Počet drah bez zapsané rezervace nezaručuje dostupnost pro veřejnost.
 Rezervace probíhají telefonicky. Provozní doba má přednost před rozpisem rezervací.
 
+Jablonec načítá osm drah z [iSportu](https://sportjablonec.isportsystem.cz/?op=tab-id-20).
+Do počtu volných drah se započítávají pouze úseky označené „Vyhrazeno pro veřejnost“.
+
+Hloubětín používá [týdenní plán 2026/27](https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/).
+Každý běh ověří odkaz na PDF i jeho SHA-256. Při změně je potřeba zkontrolovat
+modrá pole pro veřejnost na všech šesti drahách, aktualizovat PUBLIC_LANES,
+PLAN_SHA256 a případně adresu PDF v konfiguraci i generátoru. Do té doby
+se počty nezobrazí. Při mimořádné provozní době se běžný plán nepoužije.
+[Vánoční oznámení](https://www.bazenhloubetin.eu/wp-content/uploads/2026/12/post-10-768x768.jpg)
+uvádí mezi 30. prosincem a 1. lednem čtvrtek „31. 01. 2026“. Podle pořadí
+a dne v týdnu je provoz 6–14 přiřazen k 31. prosinci 2026.
+
 ## Místní ověření
 
 Použijte Python 3.12, Node.js 22 a Chromium pro Playwright; závislosti instalujte

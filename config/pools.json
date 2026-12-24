@@ -133,11 +133,11 @@
       "2027-01-01": []
     },
     "notes": "O víkendech 8:00–10:00 může platit omezená kapacita. Sledují se i plánované změny provozu.",
-    "lane_source_url": "https://sportjablonec.isportsystem.cz/",
+    "lane_source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
     "lane_lengths_m": [
       25
     ],
-    "lane_feed_url": "https://jduplavat.cz/koupaliste/bazen-sport-jablonec-nad-nisou",
+    "lane_feed_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
     "updates_url": "https://www.sportjablonec.cz/cs/bazen",
     "updates_label": "Aktuality"
   },
@@ -412,6 +412,17 @@
       "https://www.bazenhloubetin.eu/sluzby/plavani-verejnost/",
       "https://www.bazenhloubetin.eu/category/omezeni/"
     ],
+    "date_hours": {
+      "2026-12-23": [["06:00", "22:00"]],
+      "2026-12-24": [],
+      "2026-12-25": [],
+      "2026-12-26": [],
+      "2026-12-28": [["06:00", "22:00"]],
+      "2026-12-29": [["06:00", "22:00"]],
+      "2026-12-30": [["06:00", "22:00"]],
+      "2026-12-31": [["06:00", "14:00"]],
+      "2027-01-01": []
+    },
     "weekly_hours": {
       "0": [
         [
@@ -448,7 +459,7 @@
         ],
         [
           "12:30",
-          "14:00"
+          "15:00"
         ],
         [
           "18:00",
@@ -496,12 +507,12 @@
         ]
       ]
     },
-    "notes": "Sportovní bazén má 25 × 15 m a 6 drah. Návštěvníci mají opustit prostor bazénu 15 minut před koncem veřejného bloku; mimořádná omezení se kontrolují na oficiálním webu.",
+    "notes": "Počet drah vychází z týdenního plánu provozovatele. Návštěvníci mají opustit prostor bazénu 15 minut před koncem veřejného bloku; mimořádná omezení se kontrolují na oficiálním webu.",
     "lane_source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
     "lane_lengths_m": [
       25
     ],
-    "lane_feed_url": "https://jduplavat.cz/koupaliste/plavecky-areal-hloubetin",
+    "lane_feed_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
     "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
     "updates_label": "Omezení"
   }
