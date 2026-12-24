@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T16:37:49+01:00",
+  "generated_at": "2026-12-24T16:46:50+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -49,14 +49,6 @@
           ]
         ]
       },
-      "date_hours": {
-        "2026-12-23": [
-          [
-            "14:00",
-            "20:00"
-          ]
-        ]
-      },
       "notes": "Ranní plavání pro veřejnost bývá v pondělí a ve středu 06:30–07:30. Školní plavání a kurzy se do veřejných hodin nepočítají. V čase pro veřejnost jsou jí vyhrazeny všechny čtyři dráhy. Počet plavců ve vodě se nesleduje.",
       "lane_source_url": "https://calendar.google.com/calendar/embed?bgcolor=%23ffffff&color=%230F4B38&color=%235229A3&color=%23B1365F&color=%23B1440E&ctz=Europe%2FPrague&height=600&mode=WEEK&showTz=0&src=bqettkjududod4avmcdn83pc44%40group.calendar.google.com&src=f1rsuu7eiiiasjr9ula9siei4g%40group.calendar.google.com&src=it9gt2cnsiq3vma7qcc9m029t4%40group.calendar.google.com&src=kck840n1fbctjerc2ktlq0r24o%40group.calendar.google.com&title=Aktu%C3%A1ln%C3%AD+program+na+baz%C3%A9nu&wkst=2",
       "lane_lengths_m": [
@@ -65,9 +57,21 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
+      "official_notices": {
+        "2026-12-24": {
+          "kind": "hours",
+          "intervals": [],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
+        },
+        "2026-12-25": {
+          "kind": "hours",
+          "intervals": [],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
+        }
+      },
       "calendar_hours": {
         "2026-12-24": [],
         "2026-12-25": []
@@ -75,11 +79,13 @@
       "hours_exceptions": {
         "2026-12-24": {
           "kind": "hours",
-          "intervals": []
+          "intervals": [],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         },
         "2026-12-25": {
           "kind": "hours",
-          "intervals": []
+          "intervals": [],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         }
       },
       "hours_uncertain": false,
@@ -149,7 +155,7 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "official_notices": {
@@ -252,14 +258,6 @@
           ]
         ]
       },
-      "date_hours": {
-        "2026-12-22": [
-          [
-            "14:00",
-            "21:00"
-          ]
-        ]
-      },
       "notes": "Rezervace drah pouze telefonicky. Dráha bez zapsané rezervace nemusí být dostupná pro veřejnost.",
       "lane_source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
       "lane_lengths_m": [
@@ -267,7 +265,7 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "official_notices": {
@@ -314,7 +312,7 @@
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2026-12-24T16:37:49+01:00",
+        "fetched_at": "2026-12-24T16:46:50+01:00",
         "days": {
           "2026-12-24": [
             {
@@ -351,7 +349,7 @@
         50,
         25
       ],
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": null,
       "open_now": false,
@@ -429,7 +427,7 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "official_notices": {
@@ -476,7 +474,7 @@
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2026-12-24T16:37:49+01:00",
+        "fetched_at": "2026-12-24T16:46:50+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -923,7 +921,7 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "official_notices": {
@@ -960,7 +958,7 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2026-12-24T16:37:49+01:00",
+        "fetched_at": "2026-12-24T16:46:50+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -1244,14 +1242,6 @@
       "total_lanes": 6,
       "source_url": "https://www.bazenhloubetin.eu/sluzby/plavani-verejnost/",
       "source_kind": "official_html",
-      "date_hours": {
-        "2026-12-31": [
-          [
-            "06:00",
-            "14:00"
-          ]
-        ]
-      },
       "weekly_hours": {
         "0": [
           [
@@ -1343,7 +1333,7 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2026-12-24T16:37:49+01:00",
+      "fetched_at": "2026-12-24T16:46:50+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "official_notices": {
@@ -1382,7 +1372,7 @@
         "source_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
         "pdf_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
         "pdf_sha256": "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba",
-        "fetched_at": "2026-12-24T16:37:49+01:00",
+        "fetched_at": "2026-12-24T16:46:50+01:00",
         "days": {}
       }
     }
