@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T15:32:07+01:00",
+  "generated_at": "2026-12-24T15:38:41+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -116,7 +116,7 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -228,13 +228,13 @@
         "2027-01-01": []
       },
       "notes": "O víkendech 8:00–10:00 může platit omezená kapacita. Sledují se i plánované změny provozu.",
-      "lane_source_url": "https://sportjablonec.isportsystem.cz/",
+      "lane_source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
       "lane_lengths_m": [
         25
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -245,227 +245,7 @@
       "free_lanes_now": 0,
       "lane_data_status": "closed",
       "warning": null,
-      "lane_availability": {
-        "source": "jduplavat.cz",
-        "source_url": "https://jduplavat.cz/koupaliste/bazen-sport-jablonec-nad-nisou",
-        "fetched_at": "2026-12-24T15:32:07+01:00",
-        "days": {
-          "2026-12-26": [
-            {
-              "from": "08:00",
-              "to": "21:30",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2026-12-27": [
-            {
-              "from": "08:00",
-              "to": "20:00",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2026-12-28": [
-            {
-              "from": "08:00",
-              "to": "09:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "09:00",
-              "to": "10:00",
-              "free": 5,
-              "known_lanes": 8
-            },
-            {
-              "from": "10:00",
-              "to": "10:30",
-              "free": 4,
-              "known_lanes": 8
-            },
-            {
-              "from": "10:30",
-              "to": "12:00",
-              "free": 7,
-              "known_lanes": 8
-            },
-            {
-              "from": "12:00",
-              "to": "17:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:00",
-              "to": "18:30",
-              "free": 3,
-              "known_lanes": 8
-            },
-            {
-              "from": "18:30",
-              "to": "21:30",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2026-12-29": [
-            {
-              "from": "08:00",
-              "to": "09:00",
-              "free": 6,
-              "known_lanes": 8
-            },
-            {
-              "from": "09:00",
-              "to": "10:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "10:00",
-              "to": "12:00",
-              "free": 7,
-              "known_lanes": 8
-            },
-            {
-              "from": "12:00",
-              "to": "16:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "16:00",
-              "to": "17:00",
-              "free": 5,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:00",
-              "to": "17:30",
-              "free": 2,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:30",
-              "to": "18:30",
-              "free": 3,
-              "known_lanes": 8
-            },
-            {
-              "from": "18:30",
-              "to": "21:30",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2026-12-30": [
-            {
-              "from": "08:00",
-              "to": "09:00",
-              "free": 6,
-              "known_lanes": 8
-            },
-            {
-              "from": "09:00",
-              "to": "10:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "10:00",
-              "to": "12:00",
-              "free": 7,
-              "known_lanes": 8
-            },
-            {
-              "from": "12:00",
-              "to": "16:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "16:00",
-              "to": "17:00",
-              "free": 5,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:00",
-              "to": "17:30",
-              "free": 2,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:30",
-              "to": "18:30",
-              "free": 5,
-              "known_lanes": 8
-            },
-            {
-              "from": "18:30",
-              "to": "21:30",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2026-12-31": [
-            {
-              "from": "08:00",
-              "to": "10:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "10:00",
-              "to": "12:00",
-              "free": 7,
-              "known_lanes": 8
-            },
-            {
-              "from": "12:00",
-              "to": "14:00",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2027-01-02": [
-            {
-              "from": "08:00",
-              "to": "21:30",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ],
-          "2027-01-03": [
-            {
-              "from": "08:00",
-              "to": "17:00",
-              "free": 8,
-              "known_lanes": 8
-            },
-            {
-              "from": "17:00",
-              "to": "18:00",
-              "free": 6,
-              "known_lanes": 8
-            },
-            {
-              "from": "18:00",
-              "to": "19:00",
-              "free": 5,
-              "known_lanes": 8
-            },
-            {
-              "from": "19:00",
-              "to": "20:00",
-              "free": 8,
-              "known_lanes": 8
-            }
-          ]
-        }
-      }
+      "lane_availability": null
     },
     {
       "id": "jicin",
@@ -599,7 +379,7 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -613,7 +393,7 @@
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2026-12-24T15:32:07+01:00",
+        "fetched_at": "2026-12-24T15:38:41+01:00",
         "days": {
           "2026-12-24": [
             {
@@ -650,7 +430,7 @@
         50,
         25
       ],
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": null,
       "open_now": false,
@@ -728,7 +508,7 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -742,7 +522,7 @@
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2026-12-24T15:32:07+01:00",
+        "fetched_at": "2026-12-24T15:38:41+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -1189,7 +969,7 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
@@ -1203,7 +983,7 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2026-12-24T15:32:07+01:00",
+        "fetched_at": "2026-12-24T15:38:41+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -1487,6 +1267,42 @@
       "total_lanes": 6,
       "source_url": "https://www.bazenhloubetin.eu/sluzby/plavani-verejnost/",
       "source_kind": "official_html",
+      "date_hours": {
+        "2026-12-23": [
+          [
+            "06:00",
+            "22:00"
+          ]
+        ],
+        "2026-12-24": [],
+        "2026-12-25": [],
+        "2026-12-26": [],
+        "2026-12-28": [
+          [
+            "06:00",
+            "22:00"
+          ]
+        ],
+        "2026-12-29": [
+          [
+            "06:00",
+            "22:00"
+          ]
+        ],
+        "2026-12-30": [
+          [
+            "06:00",
+            "22:00"
+          ]
+        ],
+        "2026-12-31": [
+          [
+            "06:00",
+            "14:00"
+          ]
+        ],
+        "2027-01-01": []
+      },
       "weekly_hours": {
         "0": [
           [
@@ -1523,7 +1339,7 @@
           ],
           [
             "12:30",
-            "14:00"
+            "15:00"
           ],
           [
             "18:00",
@@ -1571,508 +1387,29 @@
           ]
         ]
       },
-      "notes": "Sportovní bazén má 25 × 15 m a 6 drah. Návštěvníci mají opustit prostor bazénu 15 minut před koncem veřejného bloku; mimořádná omezení se kontrolují na oficiálním webu.",
+      "notes": "Počet drah vychází z týdenního plánu provozovatele. Návštěvníci mají opustit prostor bazénu 15 minut před koncem veřejného bloku; mimořádná omezení se kontrolují na oficiálním webu.",
       "lane_source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
       "lane_lengths_m": [
         25
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2026-12-24T15:32:07+01:00",
+      "fetched_at": "2026-12-24T15:38:41+01:00",
       "date": "2026-12-24",
       "source_fetch_ok": true,
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": true,
-      "public_hours_today": "06:00–08:00, 12:30–16:00, 18:00–22:00",
-      "current_public_block": "12:30–16:00",
-      "free_lanes_now": 6,
-      "lane_data_status": "live",
+      "open_now": false,
+      "public_hours_today": "—",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
-        "source": "jduplavat.cz",
-        "source_url": "https://jduplavat.cz/koupaliste/plavecky-areal-hloubetin",
-        "fetched_at": "2026-12-24T15:32:07+01:00",
-        "days": {
-          "2026-12-24": [
-            {
-              "from": "06:00",
-              "to": "06:30",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "06:30",
-              "to": "07:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "07:30",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "14:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "14:00",
-              "to": "15:00",
-              "free": 4,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "16:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "16:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "19:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:00",
-              "to": "21:00",
-              "free": 3,
-              "known_lanes": 6
-            },
-            {
-              "from": "21:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-25": [
-            {
-              "from": "06:00",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "13:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "13:00",
-              "to": "15:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-26": [
-            {
-              "from": "07:00",
-              "to": "10:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "10:00",
-              "to": "21:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-27": [
-            {
-              "from": "10:00",
-              "to": "18:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "19:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:00",
-              "to": "19:30",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:30",
-              "to": "20:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "20:30",
-              "to": "21:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-28": [
-            {
-              "from": "06:00",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "14:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "14:00",
-              "to": "15:00",
-              "free": 4,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "16:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "16:00",
-              "to": "20:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "20:00",
-              "to": "21:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "21:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-29": [
-            {
-              "from": "06:00",
-              "to": "06:15",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "06:15",
-              "to": "07:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "07:30",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "16:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "16:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "21:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "21:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-30": [
-            {
-              "from": "06:00",
-              "to": "06:15",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "06:15",
-              "to": "07:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "07:30",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "14:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "14:00",
-              "to": "15:00",
-              "free": 3,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "18:15",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:15",
-              "to": "19:45",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:45",
-              "to": "20:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "20:00",
-              "to": "21:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "21:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2026-12-31": [
-            {
-              "from": "06:00",
-              "to": "06:30",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "06:30",
-              "to": "07:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "07:30",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "14:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "14:00",
-              "to": "15:00",
-              "free": 4,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "16:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "16:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "19:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:00",
-              "to": "21:00",
-              "free": 3,
-              "known_lanes": 6
-            },
-            {
-              "from": "21:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2027-01-01": [
-            {
-              "from": "06:00",
-              "to": "08:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "08:00",
-              "to": "12:30",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "12:30",
-              "to": "13:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "13:00",
-              "to": "15:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "15:00",
-              "to": "18:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "22:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2027-01-02": [
-            {
-              "from": "07:00",
-              "to": "10:00",
-              "free": 0,
-              "known_lanes": 6
-            },
-            {
-              "from": "10:00",
-              "to": "21:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ],
-          "2027-01-03": [
-            {
-              "from": "10:00",
-              "to": "18:00",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "18:00",
-              "to": "19:00",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:00",
-              "to": "19:30",
-              "free": 6,
-              "known_lanes": 6
-            },
-            {
-              "from": "19:30",
-              "to": "20:30",
-              "free": 5,
-              "known_lanes": 6
-            },
-            {
-              "from": "20:30",
-              "to": "21:00",
-              "free": 6,
-              "known_lanes": 6
-            }
-          ]
-        }
+        "source": "bazenhloubetin.eu",
+        "source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
+        "fetched_at": "2026-12-24T15:38:41+01:00",
+        "days": {}
       }
     }
   ],
