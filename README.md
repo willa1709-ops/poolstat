@@ -5,7 +5,7 @@ jsou v `config/pools.json`; publikovaný snímek je `data/pools.json`.
 
 ## Denní aktualizace a nasazení
 
-Workflow `.github/workflows/pages.yml` má hlavní plán v **06:00** a záložní
+Workflow `.github/workflows/pages.yml` má hlavní plán v **05:17** a záložní
 plán v **08:17** v pásmu **Europe/Prague**. Oba plánované běhy, push na
 `main` a ruční aktualizace na `main` sdílejí zámek od načtení po nasazení.
 Plánovaný běh přeskočí práci, pokud je poslední commit denní datová
@@ -65,6 +65,10 @@ Vánoční výjimky vycházejí z oznámení [Výšinky](https://www.sportturnov
 od 22. 12. 2026 do 1. 1. 2027 podle
 [prosincového rozpisu provozovatele (str. 2)](https://www.sport-jicin.cz/uploads/dokumenty/sport-plus/sport_plus.pdf#page=2).
 Kondiční plavání v Jičíně končí 18. 12. a vrací se 5. 1.
+
+Jičín načítá obě plavecké dráhy přímo z veřejného rozpisu iSport pro dnešek a zítřek.
+Počet drah bez zapsané rezervace nezaručuje dostupnost pro veřejnost.
+Rezervace probíhají telefonicky. Provozní doba má přednost před rozpisem rezervací.
 
 ## Místní ověření
 

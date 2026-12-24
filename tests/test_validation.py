@@ -100,7 +100,7 @@ class ValidationTests(unittest.TestCase):
     def test_failed_fetch_does_not_create_payload(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'pools.json'
-            with patch.object(update_data, 'OUT', output), patch.object(update_data, 'fetch_text', return_value=None), patch.object(update_data, 'fetch_html', return_value=None):
+            with patch.object(update_data, 'OUT', output), patch.object(update_data, 'fetch_text', return_value=None), patch.object(update_data, 'fetch_html', return_value=None), patch.object(update_data, 'jicin_feed', return_value=None):
                 with self.assertRaisesRegex(ValueError, 'official source could not be fetched'):
                     update_data.main()
             self.assertFalse(output.exists())

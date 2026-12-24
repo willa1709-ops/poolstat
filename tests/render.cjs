@@ -177,6 +177,13 @@ function expected(p) {
       assert.match(await poolCard.locator('.state').innerText(),/zavřeno/);
       assert.equal(await opening(),'—');
       assert.equal(await available('Volné dráhy teď'),'0 / 2');
+      lane_availability.source = 'isportsystem.cz';
+      lane_availability.days['2026-12-25'] = [{from:'06:00',to:'21:00',unbooked:1}];
+      await viewAt('2026-12-24T15:00:00Z','Zítra');
+      assert.equal(await available('Dráhy bez rezervace zítra'),'1 / 2');
+      await viewAt('2026-12-24T11:00:00Z','Zítra');
+      assert.equal(await available('Volné dráhy zítra'),'0 / 2');
+      delete lane_availability.source;
       await viewAt('2026-12-31T15:00:00Z','Zítra');
       assert.equal(await opening(),'14:00–21:00');
       assert.equal(await available('Volné dráhy zítra'),'2 / 2');

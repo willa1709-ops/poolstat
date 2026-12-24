@@ -220,7 +220,7 @@ function laneLength(p) {
   return values.map(v => `${String(v).replace('.', ',')} m`).join(' + ');
 }
 
-function liveFreeLanes(p, clock) {
+function laneCount(p, clock) {
   const days = p.lane_availability && p.lane_availability.days;
   const ranges = days && days[clock.date];
   if (!Array.isArray(ranges)) return null;
@@ -230,7 +230,8 @@ function liveFreeLanes(p, clock) {
     const end = item.to === '24:00' ? 1440 : hhmmToMinutes(item.to);
     if (start === null || end === null) continue;
     if (clock.minutes >= start && clock.minutes < end) {
-      return Number.isInteger(item.free) ? item.free : null;
+      const count = p.lane_availability.source === 'isportsystem.cz' ? item.unbooked : item.free;
+      return Number.isInteger(count) ? count : null;
     }
   }
   return null;
@@ -240,7 +241,7 @@ function lanes(p, live, clock, stale) {
   if (live.uncertain) return '?';
   if (p.status === 'reconstruction' || !live.open) return '0';
   if (stale) return '?';
-  const current = liveFreeLanes(p, clock);
+  const current = laneCount(p, clock);
   return current === null ? '?' : String(current);
 }
 
@@ -312,15 +313,17 @@ function card(p, clock, view, stale, laneFeedGaps) {
   const stats = node('div', 'stats');
   stats.append(stat(uncertain ? 'Běžný rozvrh – nepotvrzený' : isTomorrow ? 'Zítra veřejnost' : 'Dnes veřejnost', opening, { primary: true }));
 
+  const laneTitle = state => state.open && p.lane_availability?.source === 'isportsystem.cz'
+    ? 'Dráhy bez rezervace' : 'Volné dráhy';
   if (!isTomorrow) {
     const free = lanes(p, live, clock, stale);
     const laneLabel = p.total_lanes ? `${free} / ${p.total_lanes}` : free;
-    stats.append(stat('Volné dráhy teď', laneLabel, { unknown: free === '?' }));
+    stats.append(stat(`${laneTitle(live)} teď`, laneLabel, { unknown: free === '?' }));
   }
 
   if (isTomorrow || selectedTime !== null) {
     const free = lanes(p, targetLive, targetClock, stale);
-    stats.append(stat(`Volné dráhy ${isTomorrow ? 'zítra ' : ''}v ${clockText(targetClock)}`,
+    stats.append(stat(`${laneTitle(targetLive)} ${isTomorrow ? 'zítra ' : ''}v ${clockText(targetClock)}`,
       p.total_lanes ? `${free} / ${p.total_lanes}` : free, { unknown: free === '?' }));
   }
 

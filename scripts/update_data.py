@@ -177,14 +177,104 @@ def merge_timeline(items):
     return merged
 
 
+JICIN = "https://sport-jicin.isportsystem.cz/?op=tab-id-44"
+
+
+def jicin_slots(html, day, count):
+    """Read only the swimming grid. Phone-only cells mean no listed booking."""
+    soup = BeautifulSoup(html, "html.parser")
+    marker = soup.select_one(f'.schemaTop [data-id_sport="44"][data-date="{day}"]')
+    if not marker:
+        return []
+    wrapper = marker.find_parent(class_="schemaTop").find_next_sibling()
+    table = wrapper.select_one("table.schema_sport_44") if wrapper else None
+    if not table:
+        return []
+    headers = table.select("tr.times td")
+    if not headers or any(h.get("colspan") != "2" for h in headers):
+        return []
+    start = hhmm_minutes(headers[0].get_text(strip=True))
+    if start is None or start + len(headers) * 60 > 1440:
+        return []
+    if any(hhmm_minutes(h.get_text(strip=True)) != start + i * 60 for i, h in enumerate(headers)):
+        return []
+
+    rows = table.select('tr[class*="trSchemaLane_"]')
+    if len(rows) != count:
+        return []
+    lanes = []
+    for i, row in enumerate(rows, 1):
+        if not row.th or row.th.get_text(strip=True) != f"Dráha {i}":
+            return []
+        lane = []
+        for cell in row.find_all("td", recursive=False):
+            span = cell.get("colspan", "1")
+            if not re.fullmatch(r"[1-9][0-9]?", span) or cell.has_attr("rowspan"):
+                return []
+            classes = cell.get("class", [])
+            if "booked" in classes:
+                unbooked = 0
+            elif "tdNoBooking" in classes and cell.get("title") == "Rezervace pouze telefonicky":
+                unbooked = 1
+            else:
+                unbooked = None
+            lane.extend([unbooked] * int(span))
+        if len(lane) != len(headers) * 2:
+            return []
+        lanes.append(lane)
+
+    def label(minutes):
+        return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+    slots = []
+    for i, column in enumerate(zip(*lanes)):
+        minute = start + i * 30
+        if None in column:
+            continue
+        if not slots or slots[-1]["to"] != label(minute) or slots[-1]["unbooked"] != sum(column):
+            slots.append({"from": label(minute), "unbooked": sum(column), "known_lanes": count})
+        slots[-1]["to"] = label(minute + 30)
+    return slots
+
+
+def jicin_feed(count, fetched_at):
+    today = datetime.fromisoformat(fetched_at).astimezone(TZ).date()
+    days = {}
+    for day in (today, today + timedelta(days=1)):
+        try:
+            # Public date selector used by the iSport timetable.
+            with requests.post("https://sport-jicin.isportsystem.cz/ajax/ajax.schema.php",
+                               data=dict(id_sport=44, day=day.day, month=day.month, year=day.year,
+                                         event="changeDate", timetableWidth=1210),
+                               headers=UA, timeout=(5, 20), stream=True, allow_redirects=False) as response:
+                response.raise_for_status()
+                html = bytearray()
+                for chunk in response.iter_content(65536):
+                    html.extend(chunk)
+                    if len(html) > MAX_HTML_BYTES:
+                        break
+                if len(html) > MAX_HTML_BYTES:
+                    continue
+                slots = jicin_slots(html.decode("utf-8"), day.isoformat(), count)
+                if slots:
+                    days[day.isoformat()] = slots
+        except (requests.RequestException, OSError, UnicodeError):
+            continue
+    if days:
+        return {"source": "isportsystem.cz", "source_url": JICIN, "fetched_at": fetched_at, "days": days}
+    return None
+
+
 def parse_lane_feed(url: str, total_lanes: int | None, fetched_at: str):
-    """Parse explicit per-lane timed slots from the secondary lane-schedule mirror.
+    """Read iSport reservations or explicit per-lane slots from the schedule mirror.
 
     A free-lane count is emitted only when every lane has an explicit slot covering
     the interval. Missing rows/slots therefore stay unknown instead of being guessed.
     """
     if not total_lanes:
         return None
+    if url == JICIN:
+        return jicin_feed(total_lanes, fetched_at)
     html = fetch_html(url)
     if not html:
         return None

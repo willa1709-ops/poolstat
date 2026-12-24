@@ -160,7 +160,8 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
                 start, end = minutes(slot['from']), minutes(slot['to'])
                 if not previous_end <= start < end <= 1440:
                     raise ValueError(f"{pool['id']}: invalid or overlapping lane intervals")
-                if slot['known_lanes'] != original['total_lanes'] or type(slot['free']) is not int or not 0 <= slot['free'] <= original['total_lanes']:
+                count = slot.get('unbooked' if lanes.get('source') == 'isportsystem.cz' else 'free')
+                if slot['known_lanes'] != original['total_lanes'] or type(count) is not int or not 0 <= count <= original['total_lanes']:
                     raise ValueError(f"{pool['id']}: invalid lane count")
                 previous_end = end
     return gaps
