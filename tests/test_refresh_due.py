@@ -17,12 +17,14 @@ class ScheduledRefreshTests(unittest.TestCase):
         current = {'generated_at': '2026-12-11T06:03:00+01:00', 'lane_feed_gaps': {}}
         previous = {'generated_at': '2026-12-10T23:50:00+01:00', 'lane_feed_gaps': {}}
         partial = {**current, 'lane_feed_gaps': {'jablonec': ['2026-12-12']}}
+        missing = {**current, 'pools': [{'id': 'turnov-vysinka', 'calendar_hours': {}}]}
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'pools.json'
             for label, tracked, published, now, expected in (
                 ('missed run across midnight', previous, previous, before, True),
                 ('backup after previous day', previous, previous, backup, True),
                 ('backup after successful primary', current, current, backup, False),
+                ('retry after calendar failure', missing, missing, backup, True),
                 ('retry after partial primary', partial, partial, backup, True),
                 ('retry after deployment failure', current, previous, backup, True),
                 ('timestamp in the future', current, current, before, True),

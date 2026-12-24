@@ -25,6 +25,7 @@ class RefreshTests(unittest.TestCase):
             clock = self.mocks.enter_context(patch(f'{module}.datetime', wraps=datetime))
             clock.now.return_value = self.now
         self.mocks.enter_context(patch.object(update_data, 'fetch_text', return_value='Official pool programme'))
+        self.calendar = self.mocks.enter_context(patch.object(update_data.vysinka, "read", return_value={}))
         self.feed = self.mocks.enter_context(patch.object(update_data, 'parse_lane_feed', side_effect=self.lane_feed))
         self.mocks.enter_context(patch.object(update_data, 'parse_mb_official_lane_feed', side_effect=self.lane_feed))
 
@@ -47,6 +48,15 @@ class RefreshTests(unittest.TestCase):
     def assert_original_preserved(self):
         self.assertEqual(self.output.read_bytes(), self.original)
         self.assertEqual(list(self.output.parent.iterdir()), [self.output])
+
+    def test_turnov_calendar_replaces_weekly_hours_for_both_days(self):
+        self.calendar.return_value = {'2026-12-10': [], '2026-12-11': [['14:00', '20:00']]}
+        pool = self.generate()['pools'][0]
+        self.assertEqual(pool['public_hours_today'], '—')
+        self.assertEqual(pool['hours_exceptions']['2026-12-11']['intervals'], [['14:00', '20:00']])
+        self.assertIsNone(pool['lane_availability'])
+        self.calendar.return_value = {}
+        self.assertTrue(self.generate()['pools'][0]['hours_uncertain'])
 
     def test_complete_refresh_and_calendar_without_lane_feed(self):
         payload = self.generate()

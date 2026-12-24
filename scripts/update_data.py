@@ -14,10 +14,10 @@ import requests
 from bs4 import BeautifulSoup
 
 if __package__:
-    from . import hloubetin
+    from . import hloubetin, vysinka
     from .check_links import validate_config, validate_refresh
 else:
-    import hloubetin
+    import hloubetin, vysinka
     from check_links import validate_config, validate_refresh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -428,6 +428,18 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
             key = day.date().isoformat()
             if key not in overrides and (exception := detect_exception(pool, text, day)):
                 detected[key] = exception
+        if pool["id"] == "turnov-vysinka":
+            hours = vysinka.read(pool["lane_source_url"], now.date(), fetch_html)
+            item["calendar_hours"] = hours
+            for day in (now, now + timedelta(days=1)):
+                key = day.date().isoformat()
+                if key in overrides or key in detected:
+                    continue
+                if key in hours:
+                    detected[key] = {"kind": "hours", "intervals": hours[key]}
+                else:
+                    detected[key] = {"kind": "warning", "message":
+                                     "Časy pro veřejnost se nepodařilo ověřit v kalendáři Výšinky."}
         item["hours_exceptions"] = detected
         override = overrides.get(item["date"])
         exc = detected.get(item["date"])

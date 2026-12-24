@@ -14,6 +14,9 @@ from scripts.update_data import detect_exception
 CONFIG = json.loads(Path('config/pools.json').read_text())
 
 class ValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.object(update_data.vysinka, "read", return_value={}))
+
     def test_config(self):
         validate_config(CONFIG)
 

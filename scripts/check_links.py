@@ -127,6 +127,11 @@ def validate_refresh(config, payload, *, allow_missing_lanes=False):
             elif not (isinstance(exception, dict) and exception.get('kind') == 'warning'
                       and isinstance(exception.get('message'), str) and exception['message'].strip()):
                 raise ValueError(f"{pool['id']}: invalid hours exception for {day}")
+        if pool['id'] == 'turnov-vysinka':
+            hours = pool.get('calendar_hours', {})
+            validate_date_hours(pool['id'], hours)
+            if set(hours) - {today, tomorrow}:
+                raise ValueError('Unexpected calendar date for Výšinka')
         # Výšinka has a public programme calendar, not a per-lane data feed.
         if not original.get('lane_feed_url'):
             continue

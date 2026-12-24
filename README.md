@@ -39,9 +39,15 @@ kandidáta. Generátor zapisuje atomicky po validaci. Přísná kontrola bez
 dnů bez potvrzené celodenní uzavírky. Výsledky provozních kontrol a report
 externích odkazů jsou v Actions.
 
-Výšinka v Turnově poskytuje veřejný Google kalendář programu, ale ne obsazenost
-jednotlivých drah. Při otevření bazénu se proto zobrazuje neznámý počet
-volných drah.
+Výšinka používá tři veřejné kalendáře z [webu provozovatele](https://www.sportturnov.cz/sportoviste/bazen-vysinka/).
+Zpracovávají se opakování, přesuny a výjimky v pražském čase. Započítají se
+výslovné bloky pro veřejnost, v hlavním kalendáři také [ranní plavání](https://www.sportturnov.cz/bazen-vysinka-vstupuje-do-nove-sezony/)
+v pondělí a ve středu 06:30–07:30. Školní a klubové lekce ani aqua aerobic se
+nezapočítávají. Uzavírky a sanitace se odečtou. Samotné školní prázdniny
+neznamenají uzavření bazénu. Ověřené výjimky date_hours a datovaná oznámení
+na webu mají přednost. Při výpadku se běžný rozvrh označí jako nepotvrzený.
+Kalendáře neuvádějí obsazenost jednotlivých drah.
+
 Při neúspěšném opětovném načtení stránka uchová naposledy načtený snímek
 a označí výpadek. Z údajů starších než 30 hodin nezobrazuje počty volných drah.
 
