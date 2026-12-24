@@ -15,6 +15,7 @@ SPORT_PLUS = 'https://www.sport-jicin.cz/sport-plus'
 DATE = r'(?<!\d)(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)(?!\d)'
 TIME = r'(\d{1,2})[:.,]([0-5]\d)'
 SPAN = re.compile(TIME + r'\s*-\s*' + TIME)
+WEEKDAYS = ('po', 'ut', 'st', 'ct', 'pa', 'so', 'ne')
 MONTHS = 'ledna unora brezna dubna kvetna cervna cervence srpna zari rijna listopadu prosince'.split()
 
 
@@ -64,12 +65,77 @@ def sport_plus(text):
     return rows
 
 
+def jicin_hours(text, weekly, days):
+    rows = sport_plus(text)
+    # The last session and the first one back are both open.
+    pause = re.search(
+        r'\b(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)?\s*-\s*posledni kondicni plavani,?'
+        r'\s+opet zaciname\s+' + DATE, normalize(text))
+    if pause:
+        try:
+            end = date(*map(int, pause.group(6, 5, 4)))
+            month = int(pause[2])
+            start = date(int(pause[3] or end.year - (month > end.month)), month, int(pause[1]))
+        except ValueError:
+            return rows
+        for day in days:
+            if day not in rows and start < day < end and (end-start).days <= 60:
+                normal = weekly[str(day.weekday())]
+                if normal[:1] == [['06:00', '08:00']]:
+                    rows[day] = normal[1:]
+    return rows
+
+
+def hloubetin_day(lines, index, match):
+    """Repair a wrong month only inside an unambiguous three-day sequence."""
+    day = row_date(match)
+    weekday = lines[index][:match.start()].strip().replace('€t', 'ct')
+    if weekday not in WEEKDAYS or WEEKDAYS[day.weekday()] == weekday:
+        return day
+    if 0 < index < len(lines) - 1:
+        before = re.search(DATE, lines[index-1])
+        after = re.search(DATE, lines[index+1])
+        if before and after:
+            candidate = row_date(before) + timedelta(days=1)
+            if (candidate == row_date(after) - timedelta(days=1)
+                    and (candidate.year, candidate.day) == (day.year, day.day)
+                    and WEEKDAYS[candidate.weekday()] == weekday):
+                return candidate
+    raise ValueError('Inconsistent weekday')
+
+
+def vysinka_poster(text, url):
+    # The Christmas poster omits years. Anchor December to the upload year.
+    upload = re.search(r'/uploads/(20\d\d)/(?:11|12)/', urlsplit(url).path)
+    text = normalize(text)
+    if not upload or not re.search(r'verejne\s+plavan[if]', text):
+        return {}
+    rows = {}
+    for line in text.splitlines():
+        match = re.match(r'^\W*(\d{1,2})\.\s*(12|0?1)\.\s+(.+)', line)
+        if not match:
+            continue
+        month = int(match[2])
+        tail = match[3]
+        try:
+            day = date(int(upload[1]) + (month == 1), month, int(match[1]))
+            if re.fullmatch(r'zav[rfi]eno\b[\W_]*[a-z]?[\W_]*', tail):
+                rows[day] = []
+            elif hours := SPAN.match(tail):
+                rest = tail[hours.end():].strip()
+                if re.fullmatch(r'(?:ve[rf]ejnost(?:, kurzy nejsou)?)?\s*[a-z0-9]?', rest):
+                    rows[day] = [span(hours)]
+        except ValueError:
+            continue
+    return rows
+
+
 def dated_table(text, kind):
     """Read the first (pool) column only. Never shift left past a blank cell."""
     lines = normalize(text).splitlines()
     result = {}
     ready = kind != 'jablonec'
-    for line in lines:
+    for index, line in enumerate(lines):
         if not ready:
             ready = bool(re.search(r'\bbazen\s+(?:atrakce|sauna)\b', line))
             continue
@@ -77,7 +143,7 @@ def dated_table(text, kind):
         if not match:
             continue
         try:
-            day = row_date(match)
+            day = hloubetin_day(lines, index, match) if kind == 'praha-hloubetin' else row_date(match)
             tail = line[match.end():].strip()
             if kind == 'jablonec':
                 tail = re.sub(r'^[a-z€]+[\s_-]+', '', tail)
@@ -115,14 +181,13 @@ def mb_poster(text, kind):
         return {start + timedelta(days=i): [] for i in range((end-start).days+1)}
     result = {}
     # The poster omits the year on December rows. Check both date and weekday.
-    weekdays = ('po', 'ut', 'st', 'ct', 'pa', 'so', 'ne')
     for line in stepanka.replace('€t', 'ct').splitlines():
         m = re.search(r'\b(po|ut|st|ct|pa|so|ne)\s*(\d{1,2})[.,]\s*(\d{1,2})[.,]\s*(20\d\d)?\s*', line)
         if not m:
             continue
         month = int(m[3])
         day = date(int(m[4] or (start.year if month >= start.month else end.year)), month, int(m[2]))
-        if weekdays[day.weekday()] != m[1] or not start <= day <= end:
+        if WEEKDAYS[day.weekday()] != m[1] or not start <= day <= end:
             continue
         tail = line[m.end():]
         if tail.startswith('zavreno'):
@@ -225,10 +290,13 @@ def sources(pool, pages, fetch):
                 if url not in seen:
                     seen.add(url)
                     yield 'image', url, None
-        if kind not in ('mb-stepanka', 'mb-sokolovna', 'jablonec'):
+        if kind not in ('mb-stepanka', 'mb-sokolovna', 'jablonec', 'turnov-vysinka'):
             continue
         for url, title in links(page, base, 'a[href]', 'href'):
             if url in seen or not re.search('oteviraci dob|zavody|uzavren|odstavk|zmena provozu', normalize(title)):
+                continue
+            if kind == 'turnov-vysinka' and not all(
+                    word in urlsplit(url).path for word in ('vanoc', 'oteviraci', 'vysinka')):
                 continue
             if kind == 'jablonec' and '/bazen/aktuality/' not in url:
                 continue
@@ -240,6 +308,9 @@ def sources(pool, pages, fetch):
             detail = BeautifulSoup(fetch(url) or '', 'html.parser')
             if kind == 'jablonec':
                 for image, _ in links(detail, base, 'main .dw_typo img[src]', 'src'):
+                    yield 'image', image, None
+            elif kind == 'turnov-vysinka':
+                for image, _ in links(detail, base, '.type-attachment img[src]', 'src'):
                     yield 'image', image, None
             elif body := detail.select_one('article .ds_text'):
                 yield 'text', url, body.get_text(' ', strip=True)
@@ -257,10 +328,15 @@ def collect(pool, pages, today, fetch, headers):
                                       input=raw, capture_output=True, check=True, timeout=20).stdout.decode()
                 if 'aqua centr' not in normalize(text):
                     continue
-                rows = sport_plus(text)
+                rows = jicin_hours(text, pool['weekly_hours'], days)
             elif fmt == 'image':
                 text = ocr(url, headers)
-                rows = mb_poster(text, kind) if kind.startswith('mb-') else dated_table(text, kind)
+                if kind == 'turnov-vysinka':
+                    rows = vysinka_poster(text, url)
+                elif kind.startswith('mb-'):
+                    rows = mb_poster(text, kind)
+                else:
+                    rows = dated_table(text, kind)
             else:
                 rows = {day: article_hours(text, pool, day) for day in days}
             for day in days:

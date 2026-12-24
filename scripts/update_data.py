@@ -419,12 +419,11 @@ def main(output: Path | None = None, *, allow_missing_lanes=False):
             key = day.date().isoformat()
             if key not in overrides and (exception := detect_exception(pool, text, day)):
                 detected[key] = exception
-        if pool["id"] != "turnov-vysinka":
-            official = notices.collect(pool, pages, now.date(), fetch_html, UA)
-            item["official_notices"] = official
-            for key, entry in official.items():
-                if key not in overrides:
-                    detected[key] = entry
+        official = notices.collect(pool, pages, now.date(), fetch_html, UA)
+        item["official_notices"] = official
+        for key, entry in official.items():
+            if key not in overrides:
+                detected[key] = entry
         if pool["id"] == "turnov-vysinka":
             hours = vysinka.read(pool["lane_source_url"], now.date(), fetch_html)
             item["calendar_hours"] = hours

@@ -285,3 +285,14 @@ class RefreshTests(unittest.TestCase):
         payload['generated_at'] = '2020-01-01T06:00:00+01:00'
         with self.assertRaisesRegex(ValueError, 'not fresh'):
             validate_refresh(self.config, payload)
+
+    def test_vysinka_poster_overrides_calendar_only_on_listed_dates(self):
+        self.calendar.return_value = {'2026-12-10': [['06:30', '07:30'], ['14:00', '20:00']],
+                                      '2026-12-11': [['12:00', '14:00']]}
+        self.notices.side_effect = lambda pool, *args: {
+            '2026-12-10': {'kind': 'hours', 'intervals': [['14:00', '20:00']],
+                           'source_url': pool['source_url']}
+        } if pool['id'] == 'turnov-vysinka' else {}
+        pool = self.generate()['pools'][0]
+        self.assertEqual(pool['public_hours_today'], '14:00–20:00')
+        self.assertEqual(pool['hours_exceptions']['2026-12-11']['intervals'], [['12:00', '14:00']])

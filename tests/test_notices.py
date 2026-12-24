@@ -65,3 +65,40 @@ Od 21.12.2026 - 3.1.2027 ZAVŘENO"""
         page = BeautifulSoup('<div class="pum-content"><img src="/poster.png"></div>', 'html.parser')
         with patch.object(n, 'ocr', side_effect=OSError), self.assertLogs(level='WARNING'):
             self.assertEqual(n.collect(pool, [page], date(2026,12,24), None, {}), {})
+
+    def test_jicin_pause_excludes_only_conditioning_between_sessions(self):
+        text = 'Pátek 18. 12. - poslední kondiční plavání, opět začínáme 5. 1. 2027'
+        hours = [['06:00', '08:00'], ['14:00', '21:00']]
+        weekly = {str(i): hours for i in range(7)}
+        days = [date(2026, 12, 18), date(2026, 12, 22), date(2027, 1, 5)]
+        self.assertEqual(n.jicin_hours(text, weekly, days), {days[1]: hours[1:]})
+        self.assertFalse(n.jicin_hours(text.replace('kondiční plavání', 'Aqua aerobik'), weekly, days))
+        with patch.object(n, 'sport_plus', return_value={days[1]: []}):
+            self.assertEqual(n.jicin_hours(text, weekly, days), {days[1]: []})
+
+    def test_vysinka_public_poster_over_new_year(self):
+        url = 'https://www.sportturnov.cz/wp-content/uploads/2027/12/poster.png'
+        text = """VEREJNE PLAVANf
+21.12. odpoledne kurzy, 19:00-20:00 aqua
+22.12. 15:00-20:00 vefejnost a
+23.12. 14:00-20:00 verejnost, kurzy nejsou 2
+24.12. zavfeno J
+25.12. 10:00-11:00 kurz
+26.12. 10:00-11:00 14:00-19:00
+1.1. zavieno"""
+        self.assertEqual(n.vysinka_poster(text, url), {
+            date(2027, 12, 22): [['15:00', '20:00']], date(2027, 12, 23): [['14:00', '20:00']],
+            date(2027, 12, 24): [], date(2028, 1, 1): []})
+        self.assertFalse(n.vysinka_poster(text, 'https://www.sportturnov.cz/poster.png'))
+        self.assertFalse(n.vysinka_poster(text.replace('VEREJNE', 'SKOLNI'), url))
+
+    def test_hloubetin_wrong_month_needs_both_neighbors_and_weekday(self):
+        text = """ST 30.12. 2026 6:00 - 22:00
+€T 31.01. 2026 6:00-14:00
+PA 01.01. 2027 ZAVRENO"""
+        rows = n.dated_table(text, 'praha-hloubetin')
+        self.assertEqual(rows[date(2026, 12, 31)], [['06:00', '14:00']])
+        self.assertNotIn(date(2026, 1, 31), rows)
+        for ambiguous in (text.replace('€T', 'PA'), text.replace('30.12.', '29.12.'),
+                          text.split('\n', 1)[1]):
+            self.assertNotIn(date(2026, 12, 31), n.dated_table(ambiguous, 'praha-hloubetin'))

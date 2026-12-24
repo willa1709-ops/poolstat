@@ -67,8 +67,12 @@ Když se žádná výjimka nerozpozná, zobrazí se běžný rozvrh.
 Při každé aktualizaci se pro oba dny hledají také tyto podklady.
 
 - Jablonec – plakáty z aktualit bazénu, pouze sloupec Bazén.
-- Jičín – datovaná tabulka Aqua centra na druhé straně aktuálního
-  [Sport Plus](https://www.sport-jicin.cz/sport-plus). Jiné části časopisu se nepoužijí.
+- Jičín – tabulka Aqua centra a přestávka kondičního plavání na druhé straně aktuálního
+  [Sport Plus](https://www.sport-jicin.cz/sport-plus). Mezi poslední a první obnovenou lekcí se
+  vynechá pouze blok 06:00–08:00. Tabulka má přednost.
+- Výšinka – vánoční plakát pro veřejnost z aktuality bazénu má přednost před
+  kalendářem. U prosincových a lednových řádků bez roku se vychází z data
+  nahrání plakátu v listopadu nebo prosinci.
 - Štěpánka a Sokolovna – společný plakát na stránkách bazénů a texty
   aktualit včetně částečných uzavírek 25m bazénu kvůli závodům.
 - Hloubětín – datované plakáty na webu a články v sekci Omezení.
@@ -82,13 +86,13 @@ ověřené výjimky aplikace označí provoz za nepotvrzený.
 Na Štěpánce platí pro 25m bazén kvůli závodům 12. 12. 2026 zavřeno a
 13. 12. 2026 otevřeno od 15:00 podle [oznámení provozovatele](https://stepanka.bazenmb.cz/zavody-12-13-12-2026/).
 
-Pro Vánoce 2026 zůstávají v konfiguraci tři ručně ověřené výjimky.
+Vánoce 2026 se načítají bez ručních výjimek. Tři příklady ilustrují pravidla pro zvláštní případy.
 
 - Jičín 22. 12. otevřeno 14:00–21:00. Podle [Sport Plus, str. 2](https://www.sport-jicin.cz/images/dokumenty/sport-plus/sport-plus-2026-12.pdf#page=2)
   končí kondiční plavání 18. 12. a vrací se 5. 1. Vánoční tabulka začíná až 23. 12.
 - Výšinka 23. 12. otevřeno 14:00–20:00. [Vánoční oznámení](https://www.sportturnov.cz/vanocni-oteviraci-doba-v-bazenu-vysinka/)
   má přednost před ranním blokem v kalendáři skupin.
-- Hloubětín 31. 12. otevřeno 06:00–14:00. Plakát uvádí chybné datum, viz níže.
+- Hloubětín 31. 12. otevřeno 06:00–14:00. Chybný měsíc se opraví jen tehdy, když oba sousední řádky vymezí jediný den a souhlasí číslo dne, rok i den v týdnu.
 
 Ostatní sváteční hodiny včetně [Jablonce](https://www.sportjablonec.cz/cs/bazen/aktuality/oteviraci-doba-o-vanocnich-prazdninach-2026)
 se načítají z kalendářů a oznámení provozovatelů.
