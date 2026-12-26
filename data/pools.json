@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T18:49:49+01:00",
+  "generated_at": "2026-12-26T23:22:26+01:00",
   "daily_at": "2026-12-26T15:09:48+01:00",
   "timezone": "Europe/Prague",
   "pools": [
@@ -58,7 +58,7 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
@@ -220,11 +220,11 @@
         "2027-01-01": []
       },
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "14:00–19:00",
-      "current_public_block": "14:00–19:00",
-      "free_lanes_now": 4,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": null
     },
@@ -286,7 +286,7 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
@@ -424,16 +424,16 @@
         }
       },
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "08:00–21:30",
-      "current_public_block": "08:00–21:30",
-      "free_lanes_now": 8,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "sportjablonec.isportsystem.cz",
         "source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
-        "fetched_at": "2026-12-26T18:49:49+01:00",
+        "fetched_at": "2026-12-26T23:22:26+01:00",
         "days": {
           "2026-12-26": [
             {
@@ -700,7 +700,7 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
@@ -838,16 +838,16 @@
         }
       },
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "10:00–21:00",
-      "current_public_block": "10:00–21:00",
-      "free_lanes_now": null,
-      "lane_data_status": "unknown",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2026-12-26T18:49:49+01:00",
+        "fetched_at": "2026-12-26T23:22:26+01:00",
         "days": {
           "2026-12-27": [
             {
@@ -930,7 +930,7 @@
         50,
         25
       ],
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": null,
       "open_now": false,
@@ -1008,7 +1008,7 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
@@ -1146,16 +1146,16 @@
         }
       },
       "hours_uncertain": false,
-      "open_now": true,
+      "open_now": false,
       "public_hours_today": "08:30–20:00",
-      "current_public_block": "08:30–20:00",
-      "free_lanes_now": 6,
-      "lane_data_status": "live",
+      "current_public_block": null,
+      "free_lanes_now": 0,
+      "lane_data_status": "closed",
       "warning": null,
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2026-12-26T18:49:49+01:00",
+        "fetched_at": "2026-12-26T23:22:26+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -1609,7 +1609,7 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
@@ -1696,7 +1696,7 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2026-12-26T18:49:49+01:00",
+        "fetched_at": "2026-12-26T23:22:26+01:00",
         "days": {
           "2026-12-21": [
             {
@@ -2072,7 +2072,7 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2026-12-26T18:49:49+01:00",
+      "fetched_at": "2026-12-26T23:22:26+01:00",
       "date": "2026-12-26",
       "source_fetch_ok": true,
       "hours_exceptions": {
