@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T21:40:48+01:00",
-  "daily_at": "2026-12-31T16:17:11+01:00",
+  "generated_at": "2027-01-01T13:55:23+01:00",
+  "daily_at": "2027-01-01T13:55:23+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -58,15 +58,67 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
+      "document_error": true,
+      "official_notices": {
+        "2027-01-01": {
           "kind": "hours",
           "intervals": [],
           "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         },
+        "2027-01-03": {
+          "kind": "hours",
+          "intervals": [
+            [
+              "14:00",
+              "19:00"
+            ]
+          ],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
+        }
+      },
+      "calendar_hours": {
+        "2027-01-01": [],
+        "2027-01-02": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "2027-01-03": [
+          [
+            "14:00",
+            "19:00"
+          ]
+        ],
+        "2027-01-04": [
+          [
+            "06:30",
+            "07:30"
+          ]
+        ],
+        "2027-01-05": [
+          [
+            "15:00",
+            "20:00"
+          ]
+        ],
+        "2027-01-06": [
+          [
+            "06:30",
+            "07:30"
+          ]
+        ],
+        "2027-01-07": [
+          [
+            "15:00",
+            "20:00"
+          ]
+        ]
+      },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -117,65 +169,17 @@
               "07:30"
             ]
           ]
-        }
-      },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         },
-        "2027-01-01": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
-        },
-        "2027-01-03": {
+        "2027-01-07": {
           "kind": "hours",
           "intervals": [
             [
-              "14:00",
-              "19:00"
+              "15:00",
+              "20:00"
             ]
-          ],
-          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
+          ]
         }
       },
-      "calendar_hours": {
-        "2026-12-31": [],
-        "2027-01-01": [],
-        "2027-01-02": [
-          [
-            "14:00",
-            "19:00"
-          ]
-        ],
-        "2027-01-03": [
-          [
-            "14:00",
-            "19:00"
-          ]
-        ],
-        "2027-01-04": [
-          [
-            "06:30",
-            "07:30"
-          ]
-        ],
-        "2027-01-05": [
-          [
-            "15:00",
-            "20:00"
-          ]
-        ],
-        "2027-01-06": [
-          [
-            "06:30",
-            "07:30"
-          ]
-        ]
-      },
-      "document_error": true,
       "hours_uncertain": false,
       "open_now": false,
       "public_hours_today": "—",
@@ -243,37 +247,17 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "08:00",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://www.sportjablonec.cz/storage/app/resources/resize/1024_0_crop/img_43c23a52cbe97c13987c91bda9347dcf.png"
-        },
+      "official_notices": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
           "source_url": "https://www.sportjablonec.cz/storage/app/resources/resize/1024_0_crop/img_43c23a52cbe97c13987c91bda9347dcf.png"
         }
       },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "08:00",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://www.sportjablonec.cz/storage/app/resources/resize/1024_0_crop/img_43c23a52cbe97c13987c91bda9347dcf.png"
-        },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -282,7 +266,7 @@
       },
       "hours_uncertain": false,
       "open_now": false,
-      "public_hours_today": "08:00–14:00",
+      "public_hours_today": "—",
       "current_public_block": null,
       "free_lanes_now": 0,
       "lane_data_status": "closed",
@@ -290,28 +274,8 @@
       "lane_availability": {
         "source": "sportjablonec.isportsystem.cz",
         "source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
-        "fetched_at": "2026-12-31T21:40:48+01:00",
+        "fetched_at": "2027-01-01T13:55:23+01:00",
         "days": {
-          "2026-12-31": [
-            {
-              "from": "08:00",
-              "free": 8,
-              "known_lanes": 8,
-              "to": "10:00"
-            },
-            {
-              "from": "10:00",
-              "free": 7,
-              "known_lanes": 8,
-              "to": "12:00"
-            },
-            {
-              "from": "12:00",
-              "free": 8,
-              "known_lanes": 8,
-              "to": "14:00"
-            }
-          ],
           "2027-01-02": [
             {
               "from": "08:00",
@@ -573,9 +537,94 @@
               "known_lanes": 8,
               "to": "21:30"
             }
+          ],
+          "2027-01-07": [
+            {
+              "from": "06:00",
+              "free": 4,
+              "known_lanes": 8,
+              "to": "06:30"
+            },
+            {
+              "from": "06:30",
+              "free": 3,
+              "known_lanes": 8,
+              "to": "07:00"
+            },
+            {
+              "from": "07:00",
+              "free": 7,
+              "known_lanes": 8,
+              "to": "07:30"
+            },
+            {
+              "from": "07:30",
+              "free": 8,
+              "known_lanes": 8,
+              "to": "08:00"
+            },
+            {
+              "from": "08:00",
+              "free": 4,
+              "known_lanes": 8,
+              "to": "10:30"
+            },
+            {
+              "from": "10:30",
+              "free": 6,
+              "known_lanes": 8,
+              "to": "14:00"
+            },
+            {
+              "from": "14:00",
+              "free": 8,
+              "known_lanes": 8,
+              "to": "15:30"
+            },
+            {
+              "from": "15:30",
+              "free": 6,
+              "known_lanes": 8,
+              "to": "16:00"
+            },
+            {
+              "from": "16:00",
+              "free": 3,
+              "known_lanes": 8,
+              "to": "17:00"
+            },
+            {
+              "from": "17:00",
+              "free": 4,
+              "known_lanes": 8,
+              "to": "17:30"
+            },
+            {
+              "from": "17:30",
+              "free": 3,
+              "known_lanes": 8,
+              "to": "19:00"
+            },
+            {
+              "from": "19:00",
+              "free": 2,
+              "known_lanes": 8,
+              "to": "20:00"
+            },
+            {
+              "from": "20:00",
+              "free": 6,
+              "known_lanes": 8,
+              "to": "21:00"
+            },
+            {
+              "from": "21:00",
+              "free": 8,
+              "known_lanes": 8,
+              "to": "21:30"
+            }
           ]
-        },
-        "forecast_at": "2026-12-31T16:17:11+01:00"
+        }
       },
       "lane_history": {
         "2026-12-26": {
@@ -675,15 +724,10 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://www.sport-jicin.cz/sport-plus"
-        },
+      "official_notices": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [
@@ -695,12 +739,7 @@
           "source_url": "https://www.sport-jicin.cz/sport-plus"
         }
       },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://www.sport-jicin.cz/sport-plus"
-        },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [
@@ -714,7 +753,7 @@
       },
       "hours_uncertain": false,
       "open_now": false,
-      "public_hours_today": "—",
+      "public_hours_today": "14:00–21:00",
       "current_public_block": null,
       "free_lanes_now": 0,
       "lane_data_status": "closed",
@@ -722,11 +761,11 @@
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2026-12-31T21:40:48+01:00",
+        "fetched_at": "2027-01-01T13:55:23+01:00",
         "days": {
           "2027-01-01": [
             {
-              "from": "06:00",
+              "from": "16:00",
               "unbooked": 2,
               "known_lanes": 2,
               "to": "21:00"
@@ -819,9 +858,28 @@
               "known_lanes": 2,
               "to": "21:00"
             }
+          ],
+          "2027-01-07": [
+            {
+              "from": "06:00",
+              "unbooked": 2,
+              "known_lanes": 2,
+              "to": "15:00"
+            },
+            {
+              "from": "15:00",
+              "unbooked": 0,
+              "known_lanes": 2,
+              "to": "18:30"
+            },
+            {
+              "from": "18:30",
+              "unbooked": 2,
+              "known_lanes": 2,
+              "to": "21:00"
+            }
           ]
-        },
-        "forecast_at": "2026-12-31T16:17:11+01:00"
+        }
       },
       "lane_history": {}
     },
@@ -841,8 +899,8 @@
         50,
         25
       ],
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": null,
       "open_now": false,
       "public_hours_today": "uzavřeno – rekonstrukce",
@@ -919,37 +977,17 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "08:30",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://stepanka.bazenmb.cz/storage/2023/12/image-3.png"
-        },
+      "official_notices": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
           "source_url": "https://stepanka.bazenmb.cz/storage/2023/12/image-3.png"
         }
       },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "08:30",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://stepanka.bazenmb.cz/storage/2023/12/image-3.png"
-        },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -958,7 +996,7 @@
       },
       "hours_uncertain": false,
       "open_now": false,
-      "public_hours_today": "08:30–14:00",
+      "public_hours_today": "—",
       "current_public_block": null,
       "free_lanes_now": 0,
       "lane_data_status": "closed",
@@ -966,9 +1004,9 @@
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2026-12-31T21:40:48+01:00",
+        "fetched_at": "2027-01-01T13:55:23+01:00",
         "days": {
-          "2026-12-28": [
+          "2028-01-03": [
             {
               "from": "06:00",
               "to": "06:30",
@@ -1036,7 +1074,7 @@
               "known_lanes": 6
             }
           ],
-          "2026-12-29": [
+          "2028-01-04": [
             {
               "from": "06:00",
               "to": "07:00",
@@ -1092,7 +1130,7 @@
               "known_lanes": 6
             }
           ],
-          "2026-12-30": [
+          "2028-01-05": [
             {
               "from": "06:00",
               "to": "07:00",
@@ -1136,7 +1174,7 @@
               "known_lanes": 6
             }
           ],
-          "2026-12-31": [
+          "2028-01-06": [
             {
               "from": "06:00",
               "to": "06:30",
@@ -1234,7 +1272,7 @@
               "known_lanes": 6
             }
           ],
-          "2027-01-01": [
+          "2028-01-07": [
             {
               "from": "06:00",
               "to": "14:30",
@@ -1284,7 +1322,7 @@
               "known_lanes": 6
             }
           ],
-          "2027-01-02": [
+          "2028-01-08": [
             {
               "from": "06:00",
               "to": "24:00",
@@ -1292,7 +1330,7 @@
               "known_lanes": 6
             }
           ],
-          "2027-01-03": [
+          "2028-01-09": [
             {
               "from": "06:00",
               "to": "16:00",
@@ -1440,15 +1478,10 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://sokolovna.bazenmb.cz/storage/2023/04/image-2-694x1024.png"
-        },
+      "official_notices": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -1465,12 +1498,7 @@
           "source_url": "https://sokolovna.bazenmb.cz/storage/2023/04/image-2-694x1024.png"
         }
       },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [],
-          "source_url": "https://sokolovna.bazenmb.cz/storage/2023/04/image-2-694x1024.png"
-        },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -1497,9 +1525,9 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2026-12-31T21:40:48+01:00",
+        "fetched_at": "2027-01-01T13:55:23+01:00",
         "days": {
-          "2026-12-28": [
+          "2028-01-03": [
             {
               "from": "06:00",
               "to": "06:30",
@@ -1555,7 +1583,7 @@
               "known_lanes": 5
             }
           ],
-          "2026-12-29": [
+          "2028-01-04": [
             {
               "from": "06:00",
               "to": "07:15",
@@ -1599,7 +1627,7 @@
               "known_lanes": 5
             }
           ],
-          "2026-12-30": [
+          "2028-01-05": [
             {
               "from": "06:00",
               "to": "07:15",
@@ -1667,7 +1695,7 @@
               "known_lanes": 5
             }
           ],
-          "2026-12-31": [
+          "2028-01-06": [
             {
               "from": "06:00",
               "to": "07:15",
@@ -1705,7 +1733,7 @@
               "known_lanes": 5
             }
           ],
-          "2027-01-01": [
+          "2028-01-07": [
             {
               "from": "06:00",
               "to": "06:30",
@@ -1755,7 +1783,7 @@
               "known_lanes": 5
             }
           ],
-          "2027-01-02": [
+          "2028-01-08": [
             {
               "from": "06:00",
               "to": "24:00",
@@ -1763,7 +1791,7 @@
               "known_lanes": 5
             }
           ],
-          "2027-01-03": [
+          "2028-01-09": [
             {
               "from": "06:00",
               "to": "24:00",
@@ -1873,20 +1901,10 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2026-12-31T21:40:48+01:00",
-      "date": "2026-12-31",
+      "fetched_at": "2027-01-01T13:55:23+01:00",
+      "date": "2027-01-01",
       "source_fetch_ok": true,
-      "hours_exceptions": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "06:00",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/12/post-10-768x768.jpg"
-        },
+      "official_notices": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -1913,17 +1931,7 @@
           "source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/12/post-10-768x768.jpg"
         }
       },
-      "official_notices": {
-        "2026-12-31": {
-          "kind": "hours",
-          "intervals": [
-            [
-              "06:00",
-              "14:00"
-            ]
-          ],
-          "source_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/12/post-10-768x768.jpg"
-        },
+      "hours_exceptions": {
         "2027-01-01": {
           "kind": "hours",
           "intervals": [],
@@ -1952,7 +1960,7 @@
       },
       "hours_uncertain": false,
       "open_now": false,
-      "public_hours_today": "06:00–14:00",
+      "public_hours_today": "—",
       "current_public_block": null,
       "free_lanes_now": 0,
       "lane_data_status": "closed",
@@ -1962,7 +1970,7 @@
         "source_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
         "pdf_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
         "pdf_sha256": "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba",
-        "fetched_at": "2026-12-31T16:17:11+01:00",
+        "fetched_at": "2027-01-01T13:55:23+01:00",
         "days": {
           "2027-01-04": [
             {
@@ -2101,6 +2109,62 @@
               "free": 6,
               "known_lanes": 6
             }
+          ],
+          "2027-01-07": [
+            {
+              "from": "06:00",
+              "to": "06:30",
+              "free": 6,
+              "known_lanes": 6
+            },
+            {
+              "from": "06:30",
+              "to": "07:30",
+              "free": 5,
+              "known_lanes": 6
+            },
+            {
+              "from": "07:30",
+              "to": "08:00",
+              "free": 6,
+              "known_lanes": 6
+            },
+            {
+              "from": "12:30",
+              "to": "14:00",
+              "free": 6,
+              "known_lanes": 6
+            },
+            {
+              "from": "14:00",
+              "to": "15:00",
+              "free": 4,
+              "known_lanes": 6
+            },
+            {
+              "from": "15:00",
+              "to": "16:00",
+              "free": 6,
+              "known_lanes": 6
+            },
+            {
+              "from": "18:00",
+              "to": "19:00",
+              "free": 6,
+              "known_lanes": 6
+            },
+            {
+              "from": "19:00",
+              "to": "21:00",
+              "free": 3,
+              "known_lanes": 6
+            },
+            {
+              "from": "21:00",
+              "to": "22:00",
+              "free": 6,
+              "known_lanes": 6
+            }
           ]
         }
       }
@@ -2109,8 +2173,11 @@
   "notice": "Počty vycházejí z rozpisů a rezervací. Na Výšince má veřejnost ve svých hodinách celý bazén.",
   "source_alert_count": 1,
   "lane_feed_gaps": {
+    "mb-stepanka": [
+      "2027-01-02"
+    ],
     "praha-hloubetin": [
-      "2026-12-31"
+      "2027-01-02"
     ]
   }
 }
