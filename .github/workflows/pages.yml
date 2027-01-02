@@ -212,6 +212,14 @@ jobs:
           npx playwright install --with-deps chromium
           npm test
 
+  check-published-data:
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.result == 'success' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/watchdog.yml
+
   external-links:
     if: github.event.schedule != '37 6-21 * * *'
     runs-on: ubuntu-latest

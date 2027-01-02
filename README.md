@@ -72,10 +72,12 @@ dráhy bez rezervace. Skutečná návštěvnost se neměří.
 
 ## Kontrola zveřejněných dat
 
-Samostatný workflow `watchdog.yml` v 09:47, 13:47 a 19:47 ověřuje veřejná data.
-Při výpadku, zastaralém denním snímku nebo stáří rozpisu přes tři hodiny založí
-Issue pro vlastníka. Po obnovení ho při další kontrole uzavře. Při celkovém
-výpadku GitHub Actions se nespustí ani tato kontrola.
+Workflow `watchdog.yml` ověřuje veřejná data po každém úspěšném nasazení
+a v 09:47, 13:47 a 19:47. Rozhoduje skutečný čas kontroly v pásmu Europe/Prague.
+Do 09:47 přijímá i platný snímek z předchozího dne. Od 09:47 vyžaduje dnešní
+data a do 22:00 kontroluje také stáří rozpisu drah (nejvýše tři hodiny).
+Nedostupná či neplatná data hlásí kdykoli. Po úspěšné kontrole automaticky
+uzavře příslušné hlášení. Při celkovém výpadku GitHub Actions se kontrola nespustí.
 
 Úplná aktualizace označí k ověření datované hodiny mimo 05:00–23:00, součet pod
 30 minut či nad 17 hodin, změnu mezi zavřeno a otevřeno nebo posun začátku či

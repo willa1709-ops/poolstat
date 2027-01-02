@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "47 9,13,19 * * *"
       timezone: Europe/Prague
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main]
