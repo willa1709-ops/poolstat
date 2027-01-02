@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-02T02:10:32+01:00",
-  "daily_at": "2027-01-02T02:10:32+01:00",
+  "generated_at": "2027-01-02T12:35:16+01:00",
+  "daily_at": "2027-01-02T12:35:16+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -58,7 +58,7 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {
@@ -251,22 +251,22 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": false,
+      "open_now": true,
       "public_hours_today": "08:00–21:30",
-      "current_public_block": null,
-      "free_lanes_now": 0,
-      "lane_data_status": "closed",
+      "current_public_block": "08:00–21:30",
+      "free_lanes_now": 8,
+      "lane_data_status": "live",
       "warning": null,
       "lane_availability": {
         "source": "sportjablonec.isportsystem.cz",
         "source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
-        "fetched_at": "2027-01-02T02:10:32+01:00",
+        "fetched_at": "2027-01-02T12:35:16+01:00",
         "days": {
           "2027-01-02": [
             {
@@ -701,6 +701,9 @@
         "2026-12-30": {
           "16": 5,
           "21": 8
+        },
+        "2027-01-02": {
+          "12": 8
         }
       }
     },
@@ -778,26 +781,26 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": false,
+      "open_now": true,
       "public_hours_today": "10:00–21:00",
-      "current_public_block": null,
-      "free_lanes_now": 0,
-      "lane_data_status": "closed",
+      "current_public_block": "10:00–21:00",
+      "free_lanes_now": null,
+      "lane_data_status": "unknown",
       "warning": null,
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2027-01-02T02:10:32+01:00",
+        "fetched_at": "2027-01-02T12:35:16+01:00",
         "days": {
           "2027-01-02": [
             {
-              "from": "06:00",
+              "from": "15:00",
               "unbooked": 2,
               "known_lanes": 2,
               "to": "21:00"
@@ -943,7 +946,7 @@
         50,
         25
       ],
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": null,
       "open_now": false,
@@ -1021,22 +1024,22 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
       "hours_exceptions": {},
       "hours_uncertain": false,
-      "open_now": false,
+      "open_now": true,
       "public_hours_today": "08:30–22:00",
-      "current_public_block": null,
-      "free_lanes_now": 0,
-      "lane_data_status": "closed",
+      "current_public_block": "08:30–22:00",
+      "free_lanes_now": null,
+      "lane_data_status": "unknown",
       "warning": null,
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2027-01-02T02:10:32+01:00",
+        "fetched_at": "2027-01-02T12:35:16+01:00",
         "days": {
           "2028-01-03": [
             {
@@ -1510,7 +1513,7 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {
@@ -1547,7 +1550,7 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2027-01-02T02:10:32+01:00",
+        "fetched_at": "2027-01-02T12:35:16+01:00",
         "days": {
           "2028-01-03": [
             {
@@ -1923,7 +1926,7 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2027-01-02T02:10:32+01:00",
+      "fetched_at": "2027-01-02T12:35:16+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {
@@ -1971,18 +1974,18 @@
         }
       },
       "hours_uncertain": false,
-      "open_now": false,
+      "open_now": true,
       "public_hours_today": "10:00–21:00",
-      "current_public_block": null,
-      "free_lanes_now": 0,
-      "lane_data_status": "closed",
+      "current_public_block": "10:00–21:00",
+      "free_lanes_now": null,
+      "lane_data_status": "unknown",
       "warning": null,
       "lane_availability": {
         "source": "bazenhloubetin.eu",
         "source_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
         "pdf_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
         "pdf_sha256": "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba",
-        "fetched_at": "2027-01-02T02:10:32+01:00",
+        "fetched_at": "2027-01-02T12:35:16+01:00",
         "days": {
           "2027-01-04": [
             {
