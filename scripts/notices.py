@@ -123,7 +123,9 @@ def vysinka_poster(text, url):
                 rows[day] = []
             elif hours := SPAN.match(tail):
                 rest = tail[hours.end():].strip()
-                if re.fullmatch(r'(?:ve[rf]ejnost(?:, kurzy nejsou)?)?\s*[a-z0-9]?', rest):
+                # Tesseract reads the light beside the time as "oan" on the Výšinka poster.
+                # Keep rejecting other trailing words (courses, extra intervals).
+                if rest == 'oan' or re.fullmatch(r'(?:ve[rf]ejnost(?:, kurzy nejsou)?)?\s*[a-z0-9]?', rest):
                     rows[day] = [span(hours)]
         except ValueError:
             continue

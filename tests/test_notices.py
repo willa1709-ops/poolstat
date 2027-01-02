@@ -99,6 +99,22 @@ Od 21.12.2026 - 3.1.2027 ZAVŘENO"""
         with patch.object(n, 'sport_plus', return_value={days[1]: []}):
             self.assertEqual(n.jicin_hours(text, weekly, days), {days[1]: []})
 
+    def test_vysinka_ocr_decoration_after_hours(self):
+        url = 'https://www.sportturnov.cz/wp-content/uploads/2026/12/poster.png'
+        text = """VEREJNE PLAVANf
+1.1. zavieno - ‘
+2.1.  14:00-19:00 oan
+°° 3.1. 14:00-19:00"""
+        day = date(2027, 1, 2)
+        rows = n.vysinka_poster(text, url)
+        self.assertEqual(rows.get(day), [['14:00', '19:00']])
+        self.assertIsNone(n.document_problem('turnov-vysinka', text, rows, [day]))
+        for suffix in ('kurz', 'abc', '20:00-21:00'):
+            ambiguous = text.replace('oan', suffix)
+            rows = n.vysinka_poster(ambiguous, url)
+            self.assertNotIn(day, rows)
+            self.assertIn('2027-01-02', n.document_problem('turnov-vysinka', ambiguous, rows, [day]))
+
     def test_vysinka_public_poster_over_new_year(self):
         url = 'https://www.sportturnov.cz/wp-content/uploads/2027/12/poster.png'
         text = """VEREJNE PLAVANf
