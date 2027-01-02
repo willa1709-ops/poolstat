@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-02T01:57:28+01:00",
-  "daily_at": "2027-01-02T01:57:28+01:00",
+  "generated_at": "2027-01-02T02:03:18+01:00",
+  "daily_at": "2027-01-02T02:03:18+01:00",
   "timezone": "Europe/Prague",
   "pools": [
     {
@@ -58,11 +58,20 @@
       "updates_url": "https://www.sportturnov.cz/sportoviste/bazen-vysinka/",
       "updates_label": "Provozní doba",
       "lane_source_label": "Kalendář",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
-      "document_error": true,
       "official_notices": {
+        "2027-01-02": {
+          "kind": "hours",
+          "intervals": [
+            [
+              "14:00",
+              "19:00"
+            ]
+          ],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
+        },
         "2027-01-03": {
           "kind": "hours",
           "intervals": [
@@ -114,7 +123,7 @@
         "2027-01-08": []
       },
       "hours_exceptions": {
-        "2027-01-03": {
+        "2027-01-02": {
           "kind": "hours",
           "intervals": [
             [
@@ -124,14 +133,15 @@
           ],
           "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         },
-        "2027-01-02": {
+        "2027-01-03": {
           "kind": "hours",
           "intervals": [
             [
               "14:00",
               "19:00"
             ]
-          ]
+          ],
+          "source_url": "https://www.sportturnov.cz/wp-content/uploads/2026/12/Vanocni-oteviraci-doba_bazen_2026-scaled-e1796304666188.png"
         },
         "2027-01-04": {
           "kind": "hours",
@@ -241,7 +251,7 @@
       ],
       "updates_url": "https://www.sportjablonec.cz/cs/bazen",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
@@ -256,7 +266,7 @@
       "lane_availability": {
         "source": "sportjablonec.isportsystem.cz",
         "source_url": "https://sportjablonec.isportsystem.cz/?op=tab-id-20",
-        "fetched_at": "2027-01-02T01:57:28+01:00",
+        "fetched_at": "2027-01-02T02:03:18+01:00",
         "days": {
           "2027-01-02": [
             {
@@ -768,7 +778,7 @@
       ],
       "updates_url": "https://www.sport-jicin.cz/koupani/aqua-centrum",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
@@ -783,7 +793,7 @@
       "lane_availability": {
         "source": "isportsystem.cz",
         "source_url": "https://sport-jicin.isportsystem.cz/?op=tab-id-44",
-        "fetched_at": "2027-01-02T01:57:28+01:00",
+        "fetched_at": "2027-01-02T02:03:18+01:00",
         "days": {
           "2027-01-02": [
             {
@@ -933,7 +943,7 @@
         50,
         25
       ],
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": null,
       "open_now": false,
@@ -1011,7 +1021,7 @@
       ],
       "updates_url": "https://stepanka.bazenmb.cz/category/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {},
@@ -1026,7 +1036,7 @@
       "lane_availability": {
         "source": "stepanka.bazenmb.cz",
         "source_url": "https://stepanka.bazenmb.cz/obsazenost/",
-        "fetched_at": "2027-01-02T01:57:28+01:00",
+        "fetched_at": "2027-01-02T02:03:18+01:00",
         "days": {
           "2028-01-03": [
             {
@@ -1500,7 +1510,7 @@
       ],
       "updates_url": "https://sokolovna.bazenmb.cz/aktuality/",
       "updates_label": "Aktuality",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {
@@ -1537,7 +1547,7 @@
       "lane_availability": {
         "source": "sokolovna.bazenmb.cz",
         "source_url": "https://sokolovna.bazenmb.cz/obsazenost-drah/",
-        "fetched_at": "2027-01-02T01:57:28+01:00",
+        "fetched_at": "2027-01-02T02:03:18+01:00",
         "days": {
           "2028-01-03": [
             {
@@ -1913,7 +1923,7 @@
       ],
       "updates_url": "https://www.bazenhloubetin.eu/category/omezeni/",
       "updates_label": "Omezení",
-      "fetched_at": "2027-01-02T01:57:28+01:00",
+      "fetched_at": "2027-01-02T02:03:18+01:00",
       "date": "2027-01-02",
       "source_fetch_ok": true,
       "official_notices": {
@@ -1972,7 +1982,7 @@
         "source_url": "https://www.bazenhloubetin.eu/navstevni-doba/vnitrni-bazen/",
         "pdf_url": "https://www.bazenhloubetin.eu/wp-content/uploads/2026/09/Hloubetin-bazen-plan-26-27.pdf",
         "pdf_sha256": "a47241dff998ee68cb90505d5dee30e59f2df2a863414006ec839c783ac0c3ba",
-        "fetched_at": "2027-01-02T01:57:28+01:00",
+        "fetched_at": "2027-01-02T02:03:18+01:00",
         "days": {
           "2027-01-04": [
             {
@@ -2199,7 +2209,6 @@
     }
   ],
   "notice": "Počty vycházejí z rozpisů a rezervací. Na Výšince má veřejnost ve svých hodinách celý bazén.",
-  "source_alert_count": 1,
   "lane_feed_gaps": {
     "mb-stepanka": [
       "2027-01-02",
