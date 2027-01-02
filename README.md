@@ -191,3 +191,27 @@ DATA_FILE=.tmp/pools.candidate.json npm test
 
 Produkční režim použijete přidáním `--allow-missing-lanes` ke generátoru
 a validaci živého snímku.
+
+## Automatická údržba
+
+[Poolstat maintenance](https://github.com/willa1709-ops/poolstat/actions/workflows/maintenance.yml)
+kontroluje stav po bězích aktualizace a monitoru na main a v 10:23 a 18:23
+pražského času. Ruční běh má ve výchozím stavu zapnutou simulaci bez API.
+Pro vypnutí vyberte v Actions u tohoto workflow **Disable workflow**.
+
+- Při jednom běhu posoudí nejvýše jeden otevřený Issue vlastníka či monitoru
+  nebo dvě po sobě jdoucí selhání stejného kroku aktualizace. Opakování stejného
+  incidentu během měsíce i návrhy s dosud existující větví vynechá.
+- GPT-5.4 obdrží popis problému a vybrané veřejné zdrojové soubory. Vysvětlení
+  je v souhrnu běhu. Bez doložené opravy se PR nevytváří. Návrh nemůže měnit
+  workflow, testy, závislosti ani data. Ověření probíhá odděleně bez klíče.
+  Úspěšný návrh dostane větev maintenance/ a koncept PR pro ruční revizi.
+  Pokud GitHub nedovolí PR, souhrn odkáže na porovnání větve.
+- Před každým pokusem rezervuje 0,50 USD ve větvi poolstat-maintenance-budget.
+  Nejvýše 10 rezervací za kalendářní měsíc UTC včetně neúspěšných. Větev
+  nemažte ani nepřepisujte. Výpočet vychází ze standardní ceny GPT-5.4
+  2,50/15 USD za milion vstupních/výstupních tokenů, maximálně 8 000 na výstupu.
+  Při změně cen aktualizujte kontrolu v .github/maintenance.py. Rozpočet
+  nezahrnuje samostatnou ruční AI review, jiné klienty API ani GitHub Actions.
+- Sloučení zůstává na správci. Hlášení monitorů se uzavírají po ověření
+  obnovy. Ostatní Issues uzavírá vlastník. Po vyřízení návrhu smažte jeho větev.

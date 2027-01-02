@@ -1,0 +1,110 @@
+name: Poolstat maintenance
+on:
+  schedule:
+    - cron: '23 10,18 * * *'
+      timezone: Europe/Prague
+  workflow_run:
+    workflows: ['Pool status update', 'Check published daily data']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      simulate:
+        type: boolean
+        description: 'Simulace bez API a bez vytvoření PR'
+        default: true
+
+permissions: {}
+concurrency:
+  group: poolstat-maintenance
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: >-
+      github.repository == 'willa1709-ops/poolstat' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event != 'pull_request'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    permissions:
+      contents: write
+      issues: read
+      actions: read
+    outputs:
+      edits: ${{ steps.plan.outputs.edits }}
+      incident: ${{ steps.plan.outputs.incident }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ !inputs.simulate && secrets.OPENAI_API_KEY || '' }}
+          SIMULATE: ${{ inputs.simulate }}
+        run: python3 -I .github/maintenance.py plan
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.edits != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install dependencies before applying edits
+        run: |
+          python3 -m venv /tmp/poolenv
+          /tmp/poolenv/bin/pip install -r requirements.txt
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Apply proposed changes
+        env:
+          EDITS: ${{ needs.plan.outputs.edits }}
+        run: python3 -I .github/maintenance.py apply
+      - name: Test without external network access
+        run: |
+          cat > /tmp/verify-pool <<'TEST'
+          set -eu
+          source /tmp/poolenv/bin/activate
+          git diff --check
+          python scripts/check_links.py
+          python -m unittest discover -s tests
+          node --test tests/document_alerts.cjs
+          npm test
+          mkdir -p _site/data
+          cp index.html app.js style.css robots.txt sw.js manifest.webmanifest _site/
+          python scripts/icons.py _site
+          cp data/pools.json _site/data/
+          node tests/offline.cjs
+          TEST
+          sudo unshare --net bash -c 'ip link set lo up && exec setpriv --reuid=runner --regid=runner --init-groups --no-new-privs env -i HOME=/home/runner PATH=/usr/local/bin:/usr/bin:/bin bash /tmp/verify-pool'
+
+  publish:
+    needs: [plan, test]
+    if: needs.plan.outputs.incident != 'simulation' && needs.test.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Create draft PR from the original edits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDITS: ${{ needs.plan.outputs.edits }}
+          INCIDENT: ${{ needs.plan.outputs.incident }}
+        run: python3 -I .github/maintenance.py publish
