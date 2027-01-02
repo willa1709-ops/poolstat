@@ -42,7 +42,7 @@ jobs:
               for name, data in files.items())
           if not files or len(source.encode()) > 280000:
               raise SystemExit("Zkontroluj rozsah vstupu.")
-          body = dict(model="gpt-5.4", store=False, max_output_tokens=12000,
+          body = dict(model="gpt-5.4", store=False, max_output_tokens=24000,
               reasoning={"effort":"medium"},
               instructions=(
                   "Proveď hloubkovou statickou kontrolu funkčnosti Poolstat v češtině. "
@@ -78,6 +78,8 @@ jobs:
               print("\n" + "\n".join("    "+line for line in report.splitlines()), file=out)
           path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "poolstat-review.txt"
           path.write_text(meta + "\n" + json.dumps(usage) + "\n\n" + report, encoding="utf-8")
+          for line in report.splitlines():
+              print("POOLSTAT_REPORT " + line)
           if status != "completed":
               raise SystemExit("Kontrola není úplná. Viz uložená diagnostika.")
       - if: ${{ !cancelled() }}
