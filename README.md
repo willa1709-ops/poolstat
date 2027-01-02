@@ -22,9 +22,10 @@ s větví `main`; kontrolu již publikovaného snímku přeskočí.
    a na kartě daného bazénu je označí jako nedostupné. Ostatní dostupné
    údaje se zveřejní. Potvrzená celodenní uzavírka rozpis pro svůj den
    nevyžaduje.
-4. Teprve po úspěšných kontrolách nahradí `data/pools.json` a při změně vytvoří
+4. Z kandidáta připraví web a ověří jeho fungování offline.
+5. Teprve po úspěšných kontrolách nahradí `data/pools.json` a při změně vytvoří
    commit účtem `github-actions[bot]` a pushne jej na `main`.
-5. Ze stejného ověřeného snímku připraví a nasadí GitHub Pages. Browserový test
+6. Ověřený web nasadí na GitHub Pages. Browserový test
    nasazeného webu kontroluje i shodu času aktualizace s právě vytvořeným snímkem.
 
 Commit vytvořený pomocí `GITHUB_TOKEN` sám nespouští další push workflow;

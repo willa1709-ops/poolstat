@@ -60,6 +60,29 @@ Od 21.12.2026 - 3.1.2027 ZAVŘENO"""
         self.assertEqual(n.article_hours('17. listopadu 2026 bude náš areál uzavřen.', pool, date(2026,11,17)), [])
         self.assertEqual(n.dated_table('CT 24.12. 2026 ZAVRENO', pool['id']), {date(2026,12,24): []})
 
+    def test_hloubetin_article_detail_and_fallback(self):
+        pool = {'id': 'praha-hloubetin', 'source_url': 'https://pool.test/sluzby/',
+                'weekly_hours': {str(i): [['06:00', '20:00']] for i in range(7)}}
+        closure = '17. listopadu 2026 bude náš areál uzavřen.'
+        url = 'https://pool.test/omezeni/svatek/'
+        for detail, preview in [
+            (f'<main><div class="elementor-widget-theme-post-content">{closure}</div></main>', 'Více…'),
+            ('<main>Bez dalších informací</main>', closure),
+            (None, closure),
+        ]:
+            with self.subTest(detail=detail):
+                page = BeautifulSoup(f"""<article>
+                    <a href="/category/omezeni/">Archiv</a>
+                    <a href="https://other.test/omezeni/notice/">Jiný web</a>
+                    <a href="/omezeni/svatek/">{preview}</a>
+                    </article>""", 'html.parser')
+                calls = []
+                found = n.collect(pool, [page, page], date(2026, 11, 16),
+                                  lambda link: calls.append(link) or detail, {})
+                self.assertEqual(calls, [url])
+                self.assertEqual(found, {'2026-11-17': {
+                    'kind': 'hours', 'intervals': [], 'source_url': url}})
+
     def test_poster_failure_does_not_break_other_sources(self):
         pool = {'id': 'mb-stepanka', 'source_url': 'https://stepanka.bazenmb.cz/'}
         page = BeautifulSoup('<div class="pum-content"><img src="/poster.png"></div>', 'html.parser')

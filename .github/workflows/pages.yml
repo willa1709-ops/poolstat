@@ -114,6 +114,14 @@ jobs:
           python scripts/check_links.py --require-live --allow-missing-lanes --data .tmp/pools.candidate.json
           DATA_FILE=.tmp/pools.candidate.json npm test
 
+      - name: Prepare site
+        run: |
+          mkdir -p _site/data
+          cp index.html app.js style.css robots.txt sw.js manifest.webmanifest _site/
+          python scripts/icons.py _site
+          cp .tmp/pools.candidate.json _site/data/pools.json
+          node tests/offline.cjs
+
       - name: Accept validated snapshot
         id: data
         run: |
@@ -131,14 +139,6 @@ jobs:
             git commit -m 'Refresh daily pool data'
             git push origin HEAD:main
           fi
-
-      - name: Prepare site
-        run: |
-          mkdir -p _site/data
-          cp index.html app.js style.css robots.txt sw.js manifest.webmanifest _site/
-          python scripts/icons.py _site
-          cp data/pools.json _site/data/
-          node tests/offline.cjs
 
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

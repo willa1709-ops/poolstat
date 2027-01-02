@@ -277,9 +277,13 @@ def sources(pool, pages, fetch):
     for page in pages:
         if kind == 'praha-hloubetin':
             for article in page.select('article'):
-                link = article.select_one('a[href*="/omezeni/"]')
-                if link and urlsplit(link['href']).netloc == urlsplit(base).netloc:
-                    yield 'text', link['href'], article.get_text(' ', strip=True)
+                for url, _ in links(article, base, 'a[href]', 'href'):
+                    path = urlsplit(url).path.rstrip('/')
+                    if '/omezeni/' not in path or url in seen:
+                        continue
+                    seen.add(url)
+                    yield 'article', url, article.get_text(' ', strip=True)
+                    break
             selector = '.elementor-location-popup img[src]'
         elif kind.startswith('mb-'):
             selector = '.pum-content img[src]'
@@ -367,6 +371,21 @@ def collect(pool, pages, today, fetch, headers, report=None):
                     rows = dated_table(text, kind)
             else:
                 rows = {day: article_hours(text, pool, day) for day in days}
+                if fmt == 'article':
+                    try:
+                        detail = BeautifulSoup(fetch(url) or '', 'html.parser')
+                        body = (detail.select_one('.elementor-widget-theme-post-content, .entry-content')
+                                or detail.select_one('article') or detail.select_one('main'))
+                        content = body.get_text(' ', strip=True) if body else ''
+                    except (ValueError, OSError, requests.RequestException):
+                        content = ''
+                    if content:
+                        for day in days:
+                            hours = article_hours(content, pool, day)
+                            if hours is not None:
+                                rows[day] = hours
+                    else:
+                        logging.warning('Cannot read %s, using article preview', url)
             if fmt in ('pdf', 'image') and (problem := document_problem(kind, text, rows, days)):
                 warn(url, problem)
             for day in days:
